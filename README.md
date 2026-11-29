@@ -16,7 +16,9 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Task 4 done: phone app saves items (photos + voice description/price) to the notebook over the hotspot.
 - Task 5 done: notebook review (items per house, edit, delete with confirmation, pending counter).
 - Task 6 done: `npm run publish` (in `notebook/`) syncs to Cloudflare R2.
-- **Next: task 7** in `specs/tasks.md` — website on Vercel.
+- Task 7 done: website live at https://ondesta.vercel.app/ (Vercel, imported from GitHub, root `web/`; redeploys on push).
+  `CATALOG_URL` = public r2.dev URL of `ondesta-test` for now; switch to the `ondesta` bucket's URL in task 10.
+- **Next: task 8** in `specs/tasks.md` — backup.
 
 ## Facts checked on the notebook
 
@@ -36,7 +38,8 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
    `R2_*` (account, key id, secret, bucket) for `npm run publish`.
 5. ✅ Cloudflare R2 (2026-11-29): buckets `ondesta-test` (tests) and `ondesta` (real), account API token
    `ondesta-publish` (Object Read & Write, only those two buckets, no expiry). `R2_BUCKET` in `.env.local` is
-   `ondesta-test` until the first real publish. Public r2.dev URL not enabled yet (task 7).
+   `ondesta-test` until the first real publish. Public r2.dev URL enabled on `ondesta-test` only (`https://pub-f27a9d58a2db479ca2d5dc785e7962f3.r2.dev`);
+   r2.dev is rate-limited, a custom domain is advised before real traffic.
 
 ## Open points
 

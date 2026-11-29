@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–6 done. Next = task 7. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–7 done. Next = task 8. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -43,7 +43,7 @@ Each task ends with its done-criteria checked. References point to `requirements
   - Done when: against a test bucket, a first run uploads everything, a second run prints "Nada a publicar", a run
     killed after step 2 completes correctly on re-run, removed items leave no photo on R2.
 
-- [ ] **7. Website** — _R 7, design: Website_
+- [x] **7. Website** — _R 7, design: Website_
   - Catalog loader with revalidate 300, pages `/`, `/casa/[id]`, `/item/[id]`, `/busca?q=`; `normalize`/`matches`
     + unit tests; BRL format; mobile layout; error page when the catalog is unavailable.
   - Deploy to Vercel Hobby with `CATALOG_URL`.
