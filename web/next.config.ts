@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Classic caching: catalog fetches use next.revalidate (Req 7.9), no cacheComponents
   turbopack: {
     rules: {
       "*.css": {
