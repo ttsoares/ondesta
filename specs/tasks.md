@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** task 0 passed. Next = task 1. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–1 done. Next = task 2. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -12,7 +12,7 @@ Each task ends with its done-criteria checked. References point to `requirements
   - Result (2026-11-29, airplane mode, Android 11): description exact; "cento e vinte reais" → `"r$ 120"`;
     a spurious `no-speech` error may follow a good result. Spike app kept as the start of `phone/`.
 
-- [ ] **1. Scaffold** — _design: Repository layout_
+- [x] **1. Scaffold** — _design: Repository layout_
   - `phone/` (Expo, TypeScript), `notebook/` and `web/` (Next.js 16, TypeScript), root `README.md`, `.gitignore`.
   - Done when: each app starts empty (`npx expo run:android`, `npm run dev` ×2).
 
