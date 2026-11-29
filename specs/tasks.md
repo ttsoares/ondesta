@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–4 done. Next = task 5. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–5 done. Next = task 6. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -33,7 +33,7 @@ Each task ends with its done-criteria checked. References point to `requirements
   - Cleartext HTTP enabled via `expo-build-properties`.
   - Done when: on the K51s connected to the notebook AP, an item saved on the phone appears in MongoDB with its photos.
 
-- [ ] **5. Notebook: review** — _R 4, R 5_
+- [x] **5. Notebook: review** — _R 4, R 5_
   - Items list per house (thumbnail, description, price, status, newest first), edit description/price, delete with
     confirmation (immediate for never-published, `removed` for published), pending counter in header.
   - Done when: editing a published item increases the pending count; deleting a draft removes its files.
@@ -53,7 +53,14 @@ Each task ends with its done-criteria checked. References point to `requirements
   - Cron line installed on the notebook; restore steps in `notebook/README.md`.
   - Done when: a restore into a scratch DB gives the same item count.
 
-- [ ] **9. End-to-end check (v1 acceptance)**
+- [ ] **9. Phone: standalone release APK** — _R 2, design: Phone app_
+  - `cd phone/android && ./gradlew assembleRelease`: the JS bundle is inside the APK, no Metro, no cable.
+    Signed with the debug keystore that `expo prebuild` sets up (fine for sideloading on the owner's phone;
+    a real keystore only if it ever goes to a store). Install with `adb install -r app-release.apk`.
+  - Done when: with the cable unplugged and the notebook's dev tools stopped (only `npm run start` of the notebook
+    running), the installed app opens, keeps its settings and saves an item.
+
+- [ ] **10. End-to-end check (v1 acceptance)**
   1. Phone on the notebook AP, **airplane mode with Wi-Fi on**: capture 3 items (one with 3 photos).
   2. All 3 appear on the notebook. Edit the price of one, delete another.
   3. `npm run publish` on the notebook with Internet → counts printed.

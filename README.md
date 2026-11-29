@@ -14,7 +14,8 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Task 2 done: houses list/create/edit on the notebook (MongoDB `ondesta`).
 - Task 3 done: phone API (`/api/phone/ping|houses|items`, token, photos in `~/OndEsta-data/photos`).
 - Task 4 done: phone app saves items (photos + voice description/price) to the notebook over the hotspot.
-- **Next: task 5** in `specs/tasks.md` — notebook review (items list, edit, delete).
+- Task 5 done: notebook review (items per house, edit, delete with confirmation, pending counter).
+- **Next: task 6** in `specs/tasks.md` — publish to Cloudflare R2 (needs an R2 bucket and API keys).
 
 ## Facts checked on the notebook
 

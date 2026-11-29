@@ -1,14 +1,19 @@
 "use server";
 
+import { rm } from "node:fs/promises";
+import path from "node:path";
 import { MongoServerError, ObjectId } from "mongodb";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/mongodb";
-import type { House } from "@/lib/types";
+import { PHOTOS_DIR } from "@/lib/photos";
+import type { House, Item } from "@/lib/types";
+import { DESCRIPTION_MAX, validateItem } from "@/lib/validateItem";
 
 export type FormState = { error?: string; ok?: boolean };
 
 const NAME_MAX = 100;
-const DESCRIPTION_MAX = 2000;
+// Every change can move the header's pending count, so refresh the whole app
+const refreshAll = () => revalidatePath("/", "layout");
 
 export async function createHouse(_prev: FormState, form: FormData): Promise<FormState> {
   const name = String(form.get("name") ?? "").trim().replace(/\s+/g, " ");
@@ -30,7 +35,7 @@ export async function createHouse(_prev: FormState, form: FormData): Promise<For
       return { error: "Já existe uma casa com este nome" };
     throw err;
   }
-  revalidatePath("/");
+  refreshAll();
   return { ok: true };
 }
 
@@ -47,7 +52,39 @@ export async function updateHouseDescription(_prev: FormState, form: FormData): 
     .collection<House>("houses")
     .updateOne({ _id: new ObjectId(id) }, { $set: { description, updatedAt: new Date() } });
   if (res.matchedCount === 0) return { error: "Casa não encontrada." };
-  revalidatePath("/");
-  revalidatePath(`/houses/${id}`);
+  refreshAll();
+  return { ok: true };
+}
+
+// Req 4.3/4.4: same validation as the phone route; the updatedAt bump makes a published item pending
+export async function updateItem(_prev: FormState, form: FormData): Promise<FormState> {
+  const id = String(form.get("id") ?? "");
+  if (!ObjectId.isValid(id)) return { error: "Item inválido." };
+  const v = validateItem({ description: form.get("description"), price: form.get("price") });
+  if (!v.ok) return { error: v.error };
+  const db = await getDb();
+  const res = await db
+    .collection<Item>("items")
+    .updateOne({ _id: new ObjectId(id), status: { $ne: "removed" } }, { $set: { ...v.value, updatedAt: new Date() } });
+  if (res.matchedCount === 0) return { error: "Item não encontrado." };
+  refreshAll();
+  return { ok: true };
+}
+
+// Req 4.6/4.7: never published → gone now with its photos; published → "removed", purged by the next publish
+export async function deleteItem(_prev: FormState, form: FormData): Promise<FormState> {
+  const id = String(form.get("id") ?? "");
+  if (!ObjectId.isValid(id)) return { error: "Item inválido." };
+  const items = (await getDb()).collection<Item>("items");
+  const _id = new ObjectId(id);
+  const draft = await items.findOneAndDelete({ _id, publishedAt: null });
+  if (draft) {
+    // DB first: if a file delete fails we only leave an unused file, never an item without photos
+    await Promise.all(draft.photos.map((f) => rm(path.join(PHOTOS_DIR, f), { force: true })));
+  } else {
+    const res = await items.updateOne({ _id, status: "published" }, { $set: { status: "removed", updatedAt: new Date() } });
+    if (res.matchedCount === 0) return { error: "Item não encontrado." };
+  }
+  refreshAll();
   return { ok: true };
 }
