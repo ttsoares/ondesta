@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–1 done. Next = task 2. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–2 done. Next = task 3. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -16,7 +16,7 @@ Each task ends with its done-criteria checked. References point to `requirements
   - `phone/` (Expo, TypeScript), `notebook/` and `web/` (Next.js 16, TypeScript), root `README.md`, `.gitignore`.
   - Done when: each app starts empty (`npx expo run:android`, `npm run dev` ×2).
 
-- [ ] **2. Notebook: database and houses** — _R 1_
+- [x] **2. Notebook: database and houses** — _R 1_
   - `lib/mongodb.ts` (from WhereIsIt), indexes (unique house name with pt collation), `meta` doc.
   - `/` page: list houses, create house; `/houses/[id]`: edit description.
   - Done when: duplicate name (also with different case/accent) is refused with the 409 message.

@@ -11,7 +11,8 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 
 - Specs v1 written and approved. Task 0 passed: offline pt-BR speech works on the K51s (`phone/` spike app).
 - Task 1 done: `phone/` (Expo), `notebook/` (Next 16, port 3000), `web/` (Next 16, port 3001) all start.
-- **Next: task 2** in `specs/tasks.md` — notebook database and houses.
+- Task 2 done: houses list/create/edit on the notebook (MongoDB `ondesta`).
+- **Next: task 3** in `specs/tasks.md` — notebook phone API.
 
 ## Facts checked on the notebook
 

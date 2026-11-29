@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // No cacheComponents/partialPrefetching: a local single-user admin tool always reads live MongoDB data.
   turbopack: {
     rules: {
       "*.css": {

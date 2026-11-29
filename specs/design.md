@@ -89,7 +89,7 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
 
 ```ts
 houses: { _id: ObjectId, name: string, description: string, createdAt: Date, updatedAt: Date }
-  // unique index on { name: 1 } with collation { locale: "pt", strength: 2 }  (case/accent-insensitive)
+  // unique index on { name: 1 } with collation { locale: "pt", strength: 1 }  (case- and accent-insensitive; strength 2 would keep accents distinct)
 
 items: {
   _id: ObjectId, houseId: ObjectId, description: string, price: number /* int, reais */,
