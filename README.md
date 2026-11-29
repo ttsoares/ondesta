@@ -12,7 +12,8 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Specs v1 written and approved. Task 0 passed: offline pt-BR speech works on the K51s (`phone/` spike app).
 - Task 1 done: `phone/` (Expo), `notebook/` (Next 16, port 3000), `web/` (Next 16, port 3001) all start.
 - Task 2 done: houses list/create/edit on the notebook (MongoDB `ondesta`).
-- **Next: task 3** in `specs/tasks.md` — notebook phone API.
+- Task 3 done: phone API (`/api/phone/ping|houses|items`, token, photos in `~/OndEsta-data/photos`).
+- **Next: task 4** in `specs/tasks.md` — phone app.
 
 ## Facts checked on the notebook
 
@@ -22,13 +23,14 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Phone must be in airplane mode with Wi-Fi on (or "keep Wi-Fi connection" accepted), or Android may send app
   traffic to mobile data.
 
-## Before starting task 0
+## Setup checklist
 
-1. Offline reachability test (not yet done): unplug the notebook from the Internet, run
-   `python3 -m http.server 8000 --bind 0.0.0.0`, open `http://192.168.12.1:8000` on the phone (airplane mode + Wi-Fi).
-   If it fails, check `sudo ufw status` (ports 8000 and 3000 on `ap0`).
-2. Change the hotspot password to a long one (the review pages rely on it; see design.md, Notebook app).
-3. On the phone: install the Google offline speech pack for Português (Brasil).
+1. ✅ Offline reachability (2026-11-29): notebook without Internet, phone in airplane mode + Wi-Fi `Dell` opened
+   `http://192.168.12.1:3000` (pages and `/api/phone/ping`). No firewall change was needed.
+2. ✅ Hotspot password changed to a long one (2026-11-29) (the review pages rely on it; see design.md, Notebook app).
+3. ✅ Google offline speech pack for Português (Brasil) on the phone.
+4. Notebook secrets live in `notebook/.env.local` (git-ignored): `PHONE_TOKEN` (typed into the phone app settings);
+   R2 keys come in task 6.
 
 ## Open points
 

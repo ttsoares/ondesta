@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–2 done. Next = task 3. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–3 done. Next = task 4. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -21,7 +21,7 @@ Each task ends with its done-criteria checked. References point to `requirements
   - `/` page: list houses, create house; `/houses/[id]`: edit description.
   - Done when: duplicate name (also with different case/accent) is refused with the 409 message.
 
-- [ ] **3. Notebook: phone API** — _R 3, design: API_
+- [x] **3. Notebook: phone API** — _R 3, design: API_
   - Token check, `GET /api/phone/ping`, `GET /api/phone/houses`, `POST /api/phone/items` (multipart, temp + rename,
     cleanup on failure), `validateItem` + unit tests, `/photos/<file>` route.
   - Run with `-H 0.0.0.0`.
