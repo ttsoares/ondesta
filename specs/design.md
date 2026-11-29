@@ -48,6 +48,13 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
   number keypad (Req 2.6). Function `parsePrice(text): number | null` gets unit tests.
 - **Save**: `multipart/form-data` to `POST /api/phone/items` with `houseId`, `description`, `price`, `photo0..photo2`,
   header `Authorization: Bearer <token>`. Timeout 30 s.
+- **Expo SDK 58 gotchas (found on the device, Task 4)**:
+  - the global `fetch` is Expo's own: `FormData` file parts must be Blob-like (`new File(uri)` from
+    `expo-file-system`), not React Native's `{uri, name, type}` ("Unsupported FormDataPart implementation");
+  - `expo-image-picker` with `microphonePermission: false` *removes* `RECORD_AUDIO` from the whole app, breaking
+    speech; leave it unset;
+  - Android is edge-to-edge: wrap the app in `SafeAreaView` (`react-native-safe-area-context`) and the capture form
+    in `KeyboardAvoidingView`, or the navigation bar hides Save and the keyboard hides the description.
 - **Speech quirk**: after a good final result Android may still emit `no-speech`; ignore it when a final result
   already arrived in that session.
 - **Device risk**: offline pt-BR recognition on the LG K51s (Android 11) needs the Google offline language pack.

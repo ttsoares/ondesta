@@ -28,6 +28,21 @@
         {
           "microphonePermission": "Permitir que o OndEsta use o microfone para ditar a descrição e o preço."
         }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Permitir que o OndEsta use a câmera para fotografar os itens.",
+          "photosPermission": false
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
       ]
     ]
   }

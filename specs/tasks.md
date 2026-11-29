@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–3 done. Next = task 4. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–4 done. Next = task 5. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -27,7 +27,7 @@ Each task ends with its done-criteria checked. References point to `requirements
   - Run with `-H 0.0.0.0`.
   - Done when: `curl` with and without token gives 201 / 401 / 400 as specified; no orphan files after a forced error.
 
-- [ ] **4. Phone app** — _R 2, design: Phone app_
+- [x] **4. Phone app** — _R 2, design: Phone app_
   - Settings (address, token), houses picker (remembers last), capture screen: 1–3 photos with resize,
     description mic, price mic + `parsePrice` (unit tests) + keypad fallback, Save, reachability check.
   - Cleartext HTTP enabled via `expo-build-properties`.
