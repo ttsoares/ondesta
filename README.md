@@ -9,8 +9,8 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 
 ## Status (2026-11-29)
 
-- Specs v1 written and approved. No app code yet.
-- **Next: task 0** in `specs/tasks.md` — test offline pt-BR speech-to-text on the LG K51s.
+- Specs v1 written and approved. Task 0 passed: offline pt-BR speech works on the K51s (`phone/` spike app).
+- **Next: task 1** in `specs/tasks.md` — scaffold `notebook/` and `web/` (`phone/` already exists).
 
 ## Facts checked on the notebook
 

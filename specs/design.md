@@ -42,13 +42,17 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
   in airplane mode with Wi-Fi on, or with "keep Wi-Fi connection" accepted.
 - **Screens**: Settings → Houses (pick) → Capture (photos row, description + mic, price + mic, Save).
 - **Reachability**: `GET /api/phone/ping` every 5 s and before Save; the capture screen is disabled while it fails.
-- **Speech**: the description mic appends the final transcript. The price mic takes the transcript, removes `R$`,
-  `reais`, spaces and thousand dots, and accepts it only if what remains is `^\d+$` and > 0; otherwise it opens the
+- **Speech**: the description mic appends the final transcript (top alternative only). The price mic takes the
+  transcript, removes `R$` (case-insensitive: Task 0 saw `"r$ 120"` for "cento e vinte reais"), `reais`, spaces and
+  thousand dots, and accepts it only if what remains is `^\d+$` and > 0; otherwise it opens the
   number keypad (Req 2.6). Function `parsePrice(text): number | null` gets unit tests.
 - **Save**: `multipart/form-data` to `POST /api/phone/items` with `houseId`, `description`, `price`, `photo0..photo2`,
   header `Authorization: Bearer <token>`. Timeout 30 s.
-- **Device risk**: offline pt-BR recognition on the LG K51s (Android 10/11) needs the Google offline language pack.
-  Task 0 proves it before anything else. Fallback: the phone records audio and the notebook transcribes it with
+- **Speech quirk**: after a good final result Android may still emit `no-speech`; ignore it when a final result
+  already arrived in that session.
+- **Device risk**: offline pt-BR recognition on the LG K51s (Android 11) needs the Google offline language pack.
+  Task 0 proved it works in airplane mode (2026-11-29; on Android 11 `requiresOnDeviceRecognition` only sets
+  `EXTRA_PREFER_OFFLINE`). Fallback: the phone records audio and the notebook transcribes it with
   whisper.cpp (would change Req 2.4 to "transcribed when saved").
 
 ## Notebook app (`notebook/`)

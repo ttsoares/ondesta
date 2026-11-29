@@ -2,13 +2,15 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** specs approved, no code. Next = task 0. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** task 0 passed. Next = task 1. Prerequisites and hotspot facts: see `../README.md`.
 
-- [ ] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
+- [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
   - Minimal Expo dev build with `expo-speech-recognition` (`lang: "pt-BR"`, `requiresOnDeviceRecognition: true`).
   - Done when: in airplane mode, a spoken sentence and "cento e vinte reais" come back as text; note what the price
     transcript looks like (`120`, `R$ 120`, or words). If it fails, stop and switch design to the whisper.cpp fallback.
+  - Result (2026-11-29, airplane mode, Android 11): description exact; "cento e vinte reais" → `"r$ 120"`;
+    a spurious `no-speech` error may follow a good result. Spike app kept as the start of `phone/`.
 
 - [ ] **1. Scaffold** — _design: Repository layout_
   - `phone/` (Expo, TypeScript), `notebook/` and `web/` (Next.js 16, TypeScript), root `README.md`, `.gitignore`.
