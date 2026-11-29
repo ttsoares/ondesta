@@ -15,7 +15,8 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Task 3 done: phone API (`/api/phone/ping|houses|items`, token, photos in `~/OndEsta-data/photos`).
 - Task 4 done: phone app saves items (photos + voice description/price) to the notebook over the hotspot.
 - Task 5 done: notebook review (items per house, edit, delete with confirmation, pending counter).
-- **Next: task 6** in `specs/tasks.md` — publish to Cloudflare R2 (needs an R2 bucket and API keys).
+- Task 6 done: `npm run publish` (in `notebook/`) syncs to Cloudflare R2.
+- **Next: task 7** in `specs/tasks.md` — website on Vercel.
 
 ## Facts checked on the notebook
 
@@ -32,7 +33,10 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 2. ✅ Hotspot password changed to a long one (2026-11-29) (the review pages rely on it; see design.md, Notebook app).
 3. ✅ Google offline speech pack for Português (Brasil) on the phone.
 4. Notebook secrets live in `notebook/.env.local` (git-ignored): `PHONE_TOKEN` (typed into the phone app settings);
-   R2 keys come in task 6.
+   `R2_*` (account, key id, secret, bucket) for `npm run publish`.
+5. ✅ Cloudflare R2 (2026-11-29): buckets `ondesta-test` (tests) and `ondesta` (real), account API token
+   `ondesta-publish` (Object Read & Write, only those two buckets, no expiry). `R2_BUCKET` in `.env.local` is
+   `ondesta-test` until the first real publish. Public r2.dev URL not enabled yet (task 7).
 
 ## Open points
 

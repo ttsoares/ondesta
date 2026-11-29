@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–5 done. Next = task 6. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–6 done. Next = task 7. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -38,7 +38,7 @@ Each task ends with its done-criteria checked. References point to `requirements
     confirmation (immediate for never-published, `removed` for published), pending counter in header.
   - Done when: editing a published item increases the pending count; deleting a draft removes its files.
 
-- [ ] **6. Publish** — _R 6, design: Publish_
+- [x] **6. Publish** — _R 6, design: Publish_
   - `planPublish` pure function + unit tests; `scripts/publish.mts` with R2 S3 client; `npm run publish`.
   - Done when: against a test bucket, a first run uploads everything, a second run prints "Nada a publicar", a run
     killed after step 2 completes correctly on re-run, removed items leave no photo on R2.

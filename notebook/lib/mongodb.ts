@@ -32,3 +32,6 @@ async function ensureSchema(db: Db) {
     .collection<{ _id: string; lastPublishedAt: Date | null }>("meta")
     .updateOne({ _id: "publish" }, { $setOnInsert: { lastPublishedAt: null } }, { upsert: true });
 }
+
+// For scripts (publish): lets the process exit
+export const closeDb = () => client.close();
