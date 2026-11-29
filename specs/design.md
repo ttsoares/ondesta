@@ -59,7 +59,8 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
 
 - **Next.js 16 + MongoDB 7 local**, db `ondesta`. Connection helper copied from WhereIsIt `app/lib/mongodb.ts`.
 - **Network**: runs with `-H 0.0.0.0` so the phone reaches it over the access point (WhereIsIt binds 127.0.0.1).
-  The AP is WPA2 and only the owner's phone joins it.
+  The AP is WPA2 with a long password and only the owner's phone joins it. `0.0.0.0` also listens on every other
+  network the notebook joins (e.g. home LAN), so `ufw` (default deny incoming) allows port 3000 only on `ap0`.
   - `/api/phone/*` requires `Authorization: Bearer $PHONE_TOKEN` (from `.env.local`), compared in constant time.
   - The review pages and their routes have no login. *Accepted risk: any device that knows the AP password could
     reach them; acceptable for one owner on a private AP.*
