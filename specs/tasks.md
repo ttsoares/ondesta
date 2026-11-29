@@ -1,0 +1,59 @@
+# Tasks — OndEsta v1
+
+Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
+
+**Current status (2026-11-29):** specs approved, no code. Next = task 0. Prerequisites and hotspot facts: see `../README.md`.
+
+- [ ] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
+  - Install the Google offline pt-BR speech pack on the phone.
+  - Minimal Expo dev build with `expo-speech-recognition` (`lang: "pt-BR"`, `requiresOnDeviceRecognition: true`).
+  - Done when: in airplane mode, a spoken sentence and "cento e vinte reais" come back as text; note what the price
+    transcript looks like (`120`, `R$ 120`, or words). If it fails, stop and switch design to the whisper.cpp fallback.
+
+- [ ] **1. Scaffold** — _design: Repository layout_
+  - `phone/` (Expo, TypeScript), `notebook/` and `web/` (Next.js 16, TypeScript), root `README.md`, `.gitignore`.
+  - Done when: each app starts empty (`npx expo run:android`, `npm run dev` ×2).
+
+- [ ] **2. Notebook: database and houses** — _R 1_
+  - `lib/mongodb.ts` (from WhereIsIt), indexes (unique house name with pt collation), `meta` doc.
+  - `/` page: list houses, create house; `/houses/[id]`: edit description.
+  - Done when: duplicate name (also with different case/accent) is refused with the 409 message.
+
+- [ ] **3. Notebook: phone API** — _R 3, design: API_
+  - Token check, `GET /api/phone/ping`, `GET /api/phone/houses`, `POST /api/phone/items` (multipart, temp + rename,
+    cleanup on failure), `validateItem` + unit tests, `/photos/<file>` route.
+  - Run with `-H 0.0.0.0`.
+  - Done when: `curl` with and without token gives 201 / 401 / 400 as specified; no orphan files after a forced error.
+
+- [ ] **4. Phone app** — _R 2, design: Phone app_
+  - Settings (address, token), houses picker (remembers last), capture screen: 1–3 photos with resize,
+    description mic, price mic + `parsePrice` (unit tests) + keypad fallback, Save, reachability check.
+  - Cleartext HTTP enabled via `expo-build-properties`.
+  - Done when: on the K51s connected to the notebook AP, an item saved on the phone appears in MongoDB with its photos.
+
+- [ ] **5. Notebook: review** — _R 4, R 5_
+  - Items list per house (thumbnail, description, price, status, newest first), edit description/price, delete with
+    confirmation (immediate for never-published, `removed` for published), pending counter in header.
+  - Done when: editing a published item increases the pending count; deleting a draft removes its files.
+
+- [ ] **6. Publish** — _R 6, design: Publish_
+  - `planPublish` pure function + unit tests; `scripts/publish.mts` with R2 S3 client; `npm run publish`.
+  - Done when: against a test bucket, a first run uploads everything, a second run prints "Nada a publicar", a run
+    killed after step 2 completes correctly on re-run, removed items leave no photo on R2.
+
+- [ ] **7. Website** — _R 7, design: Website_
+  - Catalog loader with revalidate 300, pages `/`, `/casa/[id]`, `/item/[id]`, `/busca?q=`; `normalize`/`matches`
+    + unit tests; BRL format; mobile layout; error page when the catalog is unavailable.
+  - Deploy to Vercel Hobby with `CATALOG_URL`.
+  - Done when: published items are visible on the Vercel URL; `sofa` finds `Sofá`.
+
+- [ ] **8. Backup** — _R 8_
+  - Cron line installed on the notebook; restore steps in `notebook/README.md`.
+  - Done when: a restore into a scratch DB gives the same item count.
+
+- [ ] **9. End-to-end check (v1 acceptance)**
+  1. Phone on the notebook AP, **airplane mode with Wi-Fi on**: capture 3 items (one with 3 photos).
+  2. All 3 appear on the notebook. Edit the price of one, delete another.
+  3. `npm run publish` on the notebook with Internet → counts printed.
+  4. Website shows 2 items, with the edited price; search finds an item with and without accents.
+  5. R2 has no photo of the deleted item. A second `npm run publish` prints "Nada a publicar".
