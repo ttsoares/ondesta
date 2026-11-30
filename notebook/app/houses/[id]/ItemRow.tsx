@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { useActionState } from "react";
+import { CATEGORIES } from "@/lib/categories";
 import { deleteItem, updateItem } from "../../actions";
 
-export type ItemView = { id: string; description: string; price: number; status: string; photos: string[]; pending: boolean };
+export type ItemView = { id: string; description: string; price: number; status: string; photos: string[]; pending: boolean; category: string | null; categoryBy: "ai" | "owner" | null };
 
 const STATUS: Record<string, string> = { draft: "rascunho", published: "publicado" };
 const input = "w-full rounded border border-zinc-400 px-3 py-2";
@@ -37,6 +38,14 @@ export function ItemRow({ item }: { item: ItemView }) {
         <label className="flex flex-col gap-1">
           Preço (R$)
           <input name="price" inputMode="numeric" pattern="[0-9]+" required defaultValue={item.price} className="w-40 rounded border border-zinc-400 px-3 py-2" />
+        </label>
+        <label className="flex flex-col gap-1">
+          Categoria{item.categoryBy === "ai" ? " (sugerida pela IA)" : item.category === null ? " (definida ao publicar)" : ""}
+          {/* "" = keep it to the AI; picking one makes it the owner's, never changed by the AI (Req 11.6) */}
+          <select name="category" defaultValue={item.categoryBy === "owner" ? (item.category ?? "") : ""} className="w-60 rounded border border-zinc-400 px-3 py-2">
+            <option value="">{item.category && item.categoryBy !== "owner" ? `${item.category} (IA)` : "A IA escolhe ao publicar"}</option>
+            {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
         </label>
         <div className="flex flex-wrap items-center gap-3">
           <button disabled={saving} className="rounded bg-zinc-900 px-4 py-2 text-white disabled:opacity-50">Salvar</button>

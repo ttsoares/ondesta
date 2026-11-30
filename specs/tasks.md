@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; task 11 done, next = task 12. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–12 done, next = task 13. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -105,7 +105,7 @@ Each task ends with its done-criteria checked. References point to `requirements
     - the price mic gave `120g` when "reais" was cut off; it now pre-fills the first number heard and opens the keypad;
     - a new description recording now replaces the text instead of appending to it (Req 2.4 updated).
 
-- [ ] **12. Categories** — _R 11.5–11.7, design: Categories_
+- [x] **12. Categories** — _R 11.5–11.7, design: Categories_
   - `categories.ts`, the classify step in publish, the category in the catalog, and the select on the notebook edit
     form.
   - The owner puts `OPENROUTER_API_KEY` in `notebook/.env.local`. I pick a free `OPENROUTER_MODEL`.
@@ -113,6 +113,11 @@ Each task ends with its done-criteria checked. References point to `requirements
     - publishing the sample data gives sensible categories;
     - with a wrong key, publish still completes (items get "Outros") and retries next time;
     - a category set by the owner survives a publish.
+  - Result (2026-11-30): all three checks pass on the sample data.
+    - Wrong key: publish completed; all 13 items got "Outros" and were left for a retry.
+    - Real key: 13 categories set by the AI and published to R2.
+    - Owner choice "Cama e banho" on "Coçador de costas" survived the next publish; a third publish printed
+      "Nada a publicar".
 
 - [ ] **13. Gallery with filters** — _R 10.1–10.2, R 11.1–11.4, R 13_
   - New look (palette, fonts, sticker), masonry grid, filter bar or sheet, everything in the URL.

@@ -39,6 +39,17 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 npm run build && npm run start       # http://192.168.12.1:3000 for the phone, http://localhost:3000 here
 npm run publish                      # needs Internet; R2_BUCKET in .env.local picks the bucket
 ```
+**Sample mode (v1.1 UI work):**
+- The ~15 home items live in the `ondesta_sample` database and `~/OndEsta-sample/`, and are published only to the
+  test bucket.
+- Settings given on the command line win over `.env.local`.
+- The local website `cd web && npm run dev` (http://localhost:3001) reads the test bucket.
+
+```bash
+MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample npm run start                          # notebook app, sample data
+MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample R2_BUCKET=ondesta-test npm run publish  # → test bucket
+```
+Use the plain commands above for the real thing (Saturdays).
 Turn the hotspot on first: `wihotspot` (SSID `Dell`). ufw allows port 3000 only on `ap0`.
 
 **Phone dev build** (in `phone/`; the LG K51s on USB with debugging on, `adb devices` lists it):
@@ -84,6 +95,7 @@ adb shell am start -a android.intent.action.VIEW \
 3. ✅ Google offline speech pack for Português (Brasil) on the phone.
 4. Notebook secrets live in `notebook/.env.local` (git-ignored): `PHONE_TOKEN` (typed into the phone app settings);
    `R2_*` (account, key id, secret, bucket) for `npm run publish`.
+   `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (v1.1: publish asks this free model for each item's category).
 5. ✅ Cloudflare R2 (2026-11-29): buckets `ondesta-test` (tests) and `ondesta` (real), account API token
    `ondesta-publish` (Object Read & Write, only those two buckets, no expiry). `R2_BUCKET=ondesta` in `.env.local` since 2026-11-30.
    Public r2.dev URLs: `ondesta` = `https://pub-60a3f4806409447f85b484b59b15b7e1.r2.dev` (the website reads it);

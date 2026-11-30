@@ -20,4 +20,6 @@ export type Item = {
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
+  category?: string | null; // v1.1, see lib/categories.ts; missing on items captured before v1.1
+  categoryBy?: "ai" | "owner" | null;
 };

@@ -250,16 +250,31 @@ Prices and counts sit right-aligned in their own boxes.
 
 ## Categories (v1.1)
 
-- **The list** lives in `notebook/lib/categories.ts`: Móveis, Eletrodomésticos, Eletrônicos, Cozinha, Decoração,
-  Iluminação, Cama e banho, Livros e mídia, Ferramentas, Jardim, Esporte e lazer, Roupas e acessórios, Outros.
+- **The list** lives in `notebook/lib/categories.ts`: Arte, Brinquedos, Cama e banho, Cozinha, Decoração,
+  Eletrodomésticos, Eletrônicos, Esporte e lazer, Ferramentas, Iluminação, Instrumentos musicais, Jardim,
+  Livros e mídia, Móveis, Roupas e acessórios, Utensílios domésticos, Outros.
+  - It's alphabetical, with "Outros" last.
+  - The owner's words (arte, brinquedo, instrumento = musical, utensílio) were merged in on 2026-11-30.
+  - When the list changes, items the AI classified can be re-sorted by setting their `categoryBy` back to `null`.
 - **Data model:** `items.category: string | null` and `items.categoryBy: "ai" | "owner" | null`.
 - **Publish:** a new step before step 2 classifies every visible item with `categoryBy !== "owner"` and no category
   (or "Outros" from a failed try):
   - one OpenRouter chat call per batch of ≤20 descriptions, which must answer JSON `{id: category}`;
   - an answer not in the list becomes "Outros";
   - the result is stored with `categoryBy: "ai"`.
-- **The catalog** gets `category` on each item, and `houses.json` gets the list of categories in use.
-- **Notebook edit form:** a category select. Saving it sets `categoryBy: "owner"`.
+- **The catalog** gets `category` on each item. `houses.json` is unchanged: the website builds the category
+  filter from the items it loads.
+- **Failure handling** uses `categoryBy`:
+  - `null` means never classified, or the last try failed (the category shows "Outros" meanwhile);
+    such items are retried on every publish;
+  - an AI answer of "Outros" is final (`categoryBy: "ai"`);
+  - new categories alone are enough to make a publish rewrite the catalog.
+- **Model:** `nvidia/nemotron-3.5-super-vl:free`, chosen 2026-11-30. It classified the 13 sample items sensibly
+  in 48 s, while `google/gemma-4-31b-it:free` answered 429 (rate-limited).
+- **Notebook edit form:** a category select.
+  - Picking a category sets `categoryBy: "owner"`.
+  - The first option, "<categoria> (IA)", leaves the category to the AI. Choosing it after an owner choice hands the
+    item back to the AI.
 - **Env** (`notebook/.env.local`): `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, a free model picked at
   implementation time from the OpenRouter model list.
 - **Unit tests:** the pure parts, i.e. parsing the model answer and choosing which items to classify.

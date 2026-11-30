@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/mongodb";
 import { PHOTOS_DIR } from "@/lib/photos";
 import type { House, Item } from "@/lib/types";
+import { isCategory } from "@/lib/categories";
 import { DESCRIPTION_MAX, validateItem } from "@/lib/validateItem";
 
 export type FormState = { error?: string; ok?: boolean };
@@ -62,10 +63,20 @@ export async function updateItem(_prev: FormState, form: FormData): Promise<Form
   if (!ObjectId.isValid(id)) return { error: "Item inválido." };
   const v = validateItem({ description: form.get("description"), price: form.get("price") });
   if (!v.ok) return { error: v.error };
+  // Req 11.6: a category picked here is the owner's; "" leaves it to the AI (an earlier owner choice is dropped)
+  const picked = String(form.get("category") ?? "");
+  if (picked && !isCategory(picked)) return { error: "Categoria inválida." };
   const db = await getDb();
-  const res = await db
-    .collection<Item>("items")
-    .updateOne({ _id: new ObjectId(id), status: { $ne: "removed" } }, { $set: { ...v.value, updatedAt: new Date() } });
+  const items = db.collection<Item>("items");
+  const _id = new ObjectId(id);
+  const before = await items.findOne({ _id, status: { $ne: "removed" } }, { projection: { category: 1, categoryBy: 1 } });
+  if (!before) return { error: "Item não encontrado." };
+  const category = picked
+    ? { category: picked, categoryBy: "owner" as const }
+    : before.categoryBy === "owner"
+      ? { category: null, categoryBy: null } // owner gave it back to the AI: classified on the next publish
+      : {};
+  const res = await items.updateOne({ _id, status: { $ne: "removed" } }, { $set: { ...v.value, ...category, updatedAt: new Date() } });
   if (res.matchedCount === 0) return { error: "Item não encontrado." };
   refreshAll();
   return { ok: true };

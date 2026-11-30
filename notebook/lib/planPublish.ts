@@ -11,13 +11,14 @@ export type PlanItem = {
   createdAt: Date;
   updatedAt: Date;
   publishedAt: Date | null;
+  category?: string | null;
 };
 export type PlanHouse = { id: string; name: string; description: string; updatedAt: Date };
 
 export type CatalogHouse = { id: string; name: string; description: string; itemCount: number; coverPhoto: string };
 export type HouseFile = {
   house: { id: string; name: string; description: string };
-  items: { id: string; description: string; price: number; photos: string[] }[];
+  items: { id: string; description: string; price: number; photos: string[]; category: string }[];
 };
 
 export type Plan = {
@@ -47,7 +48,7 @@ export function planPublish(items: PlanItem[], houses: PlanHouse[], lastPublishe
   for (const h of [...houses].sort((a, b) => a.name.localeCompare(b.name, "pt"))) {
     const own = visible.filter((i) => i.houseId === h.id);
     const house = { id: h.id, name: h.name, description: h.description };
-    houseFiles.push({ house, items: own.map(({ id, description, price, photos }) => ({ id, description, price, photos })) });
+    houseFiles.push({ house, items: own.map(({ id, description, price, photos, category }) => ({ id, description, price, photos, category: category ?? "Outros" })) });
     if (own.length === 0) continue; // Req 6.7: only houses with items are listed
     catalog.push({ ...house, itemCount: own.length, coverPhoto: own[0].photos[0] });
   }

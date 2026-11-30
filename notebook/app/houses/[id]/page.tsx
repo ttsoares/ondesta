@@ -39,7 +39,7 @@ export default async function HousePage({ params }: PageProps<"/houses/[id]">) {
             {list.map((it) => (
               <ItemRow
                 key={it._id.toString()}
-                item={{ id: it._id.toString(), description: it.description, price: it.price, status: it.status, photos: it.photos, pending: pending.has(String(it._id)) }}
+                item={{ id: it._id.toString(), description: it.description, price: it.price, status: it.status, photos: it.photos, pending: pending.has(String(it._id)), category: it.category ?? null, categoryBy: it.categoryBy ?? null }}
               />
             ))}
           </ul>

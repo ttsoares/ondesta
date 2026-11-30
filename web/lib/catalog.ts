@@ -3,7 +3,7 @@
 // shortcut: copied types, upgrade to a workspace package if they start to drift.
 
 export type CatalogHouse = { id: string; name: string; description: string; itemCount: number; coverPhoto: string };
-export type CatalogItem = { id: string; description: string; price: number; photos: string[] };
+export type CatalogItem = { id: string; description: string; price: number; photos: string[]; category?: string }; // category: v1.1
 export type HouseFile = { house: { id: string; name: string; description: string }; items: CatalogItem[] };
 
 const ID = /^[0-9a-f]{24}$/; // only Mongo ids ever reach the R2 URL

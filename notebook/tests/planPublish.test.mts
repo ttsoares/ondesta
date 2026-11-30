@@ -72,7 +72,8 @@ describe("planPublish", () => {
   });
 
   it("catalog items carry only public fields", () => {
-    const p = planPublish([item("a", "h1", { price: 1200 })], [house("h1", "Casa")], null);
-    assert.deepEqual(p.houseFiles[0].items[0], { id: "a", description: "item a", price: 1200, photos: ["a-0.jpg"] });
+    const p = planPublish([item("a", "h1", { price: 1200, category: "Móveis" }), item("b", "h1")], [house("h1", "Casa")], null);
+    assert.deepEqual(p.houseFiles[0].items.find((i) => i.id === "a"), { id: "a", description: "item a", price: 1200, photos: ["a-0.jpg"], category: "Móveis" });
+    assert.equal(p.houseFiles[0].items.find((i) => i.id === "b")?.category, "Outros"); // not classified yet
   });
 });

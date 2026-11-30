@@ -5,6 +5,8 @@ import { readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import { DeleteObjectsCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ObjectId, type AnyBulkWriteOperation } from "mongodb";
+import { FALLBACK, needsCategory } from "../lib/categories.ts";
+import { classify } from "../lib/classify.ts";
 import { closeDb, getDb } from "../lib/mongodb.ts";
 import { PHOTOS_DIR } from "../lib/photos.ts";
 import { planPublish } from "../lib/planPublish.ts";
@@ -30,12 +32,30 @@ async function main() {
     db.collection<House>("houses").find().toArray(),
     metaCol.findOne({ _id: "publish" }),
   ]);
+  // 1b. categories (Req 11.5–11.7): AI for items never classified or whose last try failed; never the owner's.
+  // Written without touching updatedAt, so a category alone does not make an item "updated".
+  const toClassify = items.filter(needsCategory);
+  let categorized = 0;
+  if (toClassify.length) {
+    const got = await classify(toClassify.map((i) => ({ id: i._id.toHexString(), description: i.description })));
+    const catOps: AnyBulkWriteOperation<Item>[] = [];
+    for (const i of toClassify) {
+      const answer = got[i._id.toHexString()];
+      const set = answer ? { category: answer, categoryBy: "ai" as const } : { category: FALLBACK, categoryBy: null };
+      if (set.category === i.category && set.categoryBy === (i.categoryBy ?? null)) continue;
+      if (answer) categorized++;
+      Object.assign(i, set); // the plan below sees the new category
+      catOps.push({ updateOne: { filter: { _id: i._id, categoryBy: { $ne: "owner" } }, update: { $set: set } } });
+    }
+    if (catOps.length) await itemsCol.bulkWrite(catOps);
+  }
+
   const plan = planPublish(
     items.map((i) => ({ ...i, id: i._id.toHexString(), houseId: i.houseId.toHexString() })),
     houses.map((h) => ({ ...h, id: h._id.toHexString() })),
     meta?.lastPublishedAt ?? null,
   );
-  if (!plan.pending) return console.log("Nada a publicar");
+  if (!plan.pending && categorized === 0) return console.log("Nada a publicar"); // new categories alone rewrite the catalog
 
   const Bucket = need("R2_BUCKET");
   const s3 = new S3Client({
@@ -95,7 +115,7 @@ async function main() {
   const c = plan.counts;
   console.log(
     `Publicado: ${c.added} item(ns) novo(s), ${c.updated} atualizado(s), ${c.removed} removido(s); ` +
-      `fotos: ${uploaded} enviada(s), ${Objects.length} apagada(s).`,
+      `fotos: ${uploaded} enviada(s), ${Objects.length} apagada(s); categorias: ${categorized} definida(s) pela IA.`,
   );
 }
 
