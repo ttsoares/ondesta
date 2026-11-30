@@ -42,7 +42,7 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
   in airplane mode with Wi-Fi on, or with "keep Wi-Fi connection" accepted.
 - **Screens**: Settings → Houses (pick) → Capture (photos row, description + mic, price + mic, Save).
 - **Reachability**: `GET /api/phone/ping` every 5 s and before Save; the capture screen is disabled while it fails.
-- **Speech**: the description mic appends the final transcript (top alternative only). The price mic takes the
+- **Speech**: the description mic replaces the field with the final transcript (top alternative only; an empty result keeps the old text). The price mic takes the
   transcript, removes `R$` (case-insensitive: Task 0 saw `"r$ 120"` for "cento e vinte reais"), `reais`, spaces and
   thousand dots, and accepts it only if what remains is `^\d+$` and > 0; otherwise it opens the
   number keypad (Req 2.6). Function `parsePrice(text): number | null` gets unit tests.
@@ -157,6 +157,130 @@ The pure function `planPublish(items, houses, lastPublishedAt)` (what to upload,
 - Images: plain `<img loading="lazy">` from R2 (no Next image optimization, to stay in the free tier).
 - `lang="pt-BR"`, mobile-first layout. Tailwind optional.
 - **Hosting limit**: Vercel Hobby forbids commercial use; move to a commerce-allowed host before v2 sales.
+
+## Website v1.1 visual design (approved 2026-11-30, made with the `frontend-design` skill)
+
+**Subject:** used household goods from a family's houses, sold item by item.
+**Audience:** local buyers, mostly on phones, often arriving from a link shared on WhatsApp.
+**Primary job:** browse the photos, find something, see its price and which house it is in.
+**Reference:** galleria-five.vercel.app. We take its masonry grid with text over the photo and its slideshow view.
+We don't copy its look.
+
+**Palette** (5 values):
+
+| Name | Hex | Use |
+|---|---|---|
+| Parede | `#ECEEEC` | page background, a cool light gray (not cream) |
+| Tinta | `#000000` | text |
+| Grafite | `#55595B` | secondary text, inactive controls (6.1:1 on Parede) |
+| Linha | `#C9CCCA` | hairlines, input borders |
+| Etiqueta | `#FFD60A` | the price sticker, the only color on the page; black text on it, 14.9:1 |
+
+**Type:**
+- **Descriptions** in Libre Caslon Text, a serif. They are the owner's own dictated words, so they are shown verbatim.
+- **Prices, filters, buttons and counts** in Barlow Condensed 600, a condensed sans like the numerals on a market
+  price sticker.
+- Both are loaded with `next/font` and self-hosted at build time.
+- Sizes 14 / 16 / 20 / 28 / 44 px; serif body at line-height 1.6, sans at 1.3.
+
+**Layout, desktop:**
+```
+ondesta                                   [ Buscar…                          ]     Ver em apresentação
+Casa [Todas ▾]  Categoria (Móveis) (Cozinha) (Decoração) …   Preço [de] [até]   Ordenar [Recentes ▾]   38 itens
+┌──────────┐ ┌──────────┐ ┌──────────┐ ┌──────────┐
+│    ▰R$120│ │          │ │    ▰R$ 80│ │    ▰R$350│   ▰ = yellow sticker, top-right, tilted -3°
+│  photo   │ │  photo   │ │  photo   │ │  photo   │
+│▒Cadeira  │ │    ▰R$ 45│ └──────────┘ │          │   ▒ = dark gradient with the description, 2 lines
+└──────────┘ │▒Luminária│ ┌──────────┐ │▒Sofá de  │
+             └──────────┘ │  photo   │ └──────────┘
+```
+
+**Layout, phone:**
+- Two columns.
+- The header holds the wordmark and the search.
+- A "Filtros (2)" button opens a bottom sheet; the number counts the active filters.
+- The count of matching items sits under the search.
+
+**Slideshow / item view (`/item/<id>`):**
+```
+ondesta                                                                     Fechar apresentação
+┌───────────────────────────┐   Cadeira de madeira com assento de palha, bom estado
+│                           │   ▰ R$ 120
+│        large photo        │   Casa da Praia  (link → gallery filtered by that house)
+│                           │   Móveis         (link → gallery filtered by that category)
+└───────────────────────────┘
+[thumb][thumb][thumb]
+─────────────■──────────────────────────────────────────────  progress through the current list
+Cadeira de madeira…   Casa da Praia                                          ‹  12 de 38  ›
+```
+On a phone the photo comes first, with text under it; swiping changes the item.
+
+**Alignment:** everything left-aligned to one page margin, 24 px on a phone and 40 px on desktop.
+Prices and counts sit right-aligned in their own boxes.
+
+**Principles:**
+1. **The photos are the content.** The chrome stays gray and quiet, with no card borders, shadows or radius on photos.
+2. **The yellow price sticker is the one bold element.** Brazilian buyers know it from street markets and garage
+   sales. No other accent color.
+3. **The owner's words, verbatim.** The first letter is capitalized; cards show 2 lines, the item view shows all.
+4. **Labels are sentence case** in plain Portuguese ("Ver em apresentação", "Limpar filtros").
+5. **One motion only:** a 200 ms crossfade between slides, removed under `prefers-reduced-motion`.
+
+**Review against generic defaults** (what was changed, and why):
+- Galleria's off-white became a **cool gray**, to avoid the generated-page cream.
+- Galleria's tracked ALL-CAPS "START SLIDESHOW" became **sentence case**.
+- No item numbering (01/02): items are not a sequence. The "12 de 38" counter is real position information.
+- No meta strings with middle dots. House and category are separate links, each with its own job.
+- The sticker tilt is the only playful touch. Everything else is a straight grid.
+
+**Implementation notes:**
+- **Masonry** uses CSS `columns`. Photo sizes are unknown to the catalog, and columns need none.
+  `shortcut: column masonry reads top-to-bottom per column, not row by row; switch to a JS layout with photo
+  sizes in the catalog if the order bothers visitors.`
+- **Filters, search and slideshow position live in URL search params** (`?casa=&cat=&de=&ate=&ordem=&q=`).
+- **The gallery page loads the whole catalog once** (server, cached 5 min) and filters on the client.
+  `shortcut: whole catalog in the page; move filtering to the server past ~2000 items.`
+- **Routes:**
+  - `/` becomes the gallery with filters;
+  - `/casa/<id>` redirects to `/?casa=<id>`;
+  - `/busca?q=` redirects to `/?q=`;
+  - `/item/<id>` is the slideshow view.
+- Accessibility follows `frontend-a11y`: visible focus ring (2 px Tinta), filter controls with labels,
+  `alt` = the item's description.
+
+## Categories (v1.1)
+
+- **The list** lives in `notebook/lib/categories.ts`: Móveis, Eletrodomésticos, Eletrônicos, Cozinha, Decoração,
+  Iluminação, Cama e banho, Livros e mídia, Ferramentas, Jardim, Esporte e lazer, Roupas e acessórios, Outros.
+- **Data model:** `items.category: string | null` and `items.categoryBy: "ai" | "owner" | null`.
+- **Publish:** a new step before step 2 classifies every visible item with `categoryBy !== "owner"` and no category
+  (or "Outros" from a failed try):
+  - one OpenRouter chat call per batch of ≤20 descriptions, which must answer JSON `{id: category}`;
+  - an answer not in the list becomes "Outros";
+  - the result is stored with `categoryBy: "ai"`.
+- **The catalog** gets `category` on each item, and `houses.json` gets the list of categories in use.
+- **Notebook edit form:** a category select. Saving it sets `categoryBy: "owner"`.
+- **Env** (`notebook/.env.local`): `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, a free model picked at
+  implementation time from the OpenRouter model list.
+- **Unit tests:** the pure parts, i.e. parsing the model answer and choosing which items to classify.
+
+## Fuzzy search (v1.1)
+
+1. **Local, on the client, instant:**
+   - normalize as in v1; every query word must match some word of the description;
+   - a word matches when the description word contains it (v1 rule), or when its start is within edit distance 1
+     (query words of 4–6 letters) or 2 (7+ letters) of the query word;
+   - exact matches rank before typo matches.
+   - Unit-tested in `web/lib/search.ts`.
+2. **AI fallback, only when step 1 finds nothing:**
+   - the client calls `GET /api/relacionados?q=` on Vercel;
+   - the route asks OpenRouter for ≤8 related Portuguese words (JSON array) and returns them, with an 8 s timeout;
+   - the client runs step 1 with each word, any one of them matching.
+   - Cache: `unstable_cache` keyed by the normalized query, revalidated after 7 days (Req 12.6).
+   - Errors and HTTP 429 return `[]`.
+3. **Env on Vercel:** `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`. Keys are never printed or committed.
+4. **Privacy:** OpenRouter free models may log prompts. Only the visitor's query is sent for search, and only the
+   public item descriptions for categories.
 
 ## Error handling
 

@@ -65,10 +65,12 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
     gotFinal.current = true;
     const text = e.results[0]?.transcript.trim() ?? ""; // top alternative only
     if (micTarget.current === "description") {
-      if (text) setDescription((d) => (d.trim() ? `${d.trimEnd()} ${text}` : text));
+      if (text) setDescription(text); // a new recording replaces the text; nothing heard keeps it
     } else {
       const value = parsePrice(text);
-      setPrice(value ? String(value) : "");
+      // not a clean price (e.g. "120g" when "reais" is cut off): offer the first number found, for the owner to confirm
+      const guess = text.match(/\d{1,3}(?:\.\d{3})+|\d+/)?.[0].replace(/\./g, "") ?? "";
+      setPrice(value ? String(value) : guess);
       if (!value) priceInput.current?.focus(); // Req 2.6: open the number keypad
     }
   });

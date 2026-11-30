@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. Next: first real capture in the houses (Saturdays). Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; task 11 done, next = task 12. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -83,3 +83,60 @@ Each task ends with its done-criteria checked. References point to `requirements
       showed the deleted items. Deleting the file is not enough, because Next caches only 200 responses and keeps
       the old one. Publish now rewrites it with `items: []`, and the website answers 404 for such a house.
     - The notebook database was emptied afterwards. The site shows "Nenhum item publicado ainda".
+
+## v1.1 — Website redesign, filters, fuzzy search (approved 2026-11-30)
+
+**Sample data** lives apart from the real data, so the Saturday captures are never mixed with it:
+- database `ondesta_sample`;
+- photos in `~/OndEsta-sample/photos`;
+- published to the test bucket `ondesta-test`;
+- local web dev reads that bucket (`web/.env.local`). The real site and the `ondesta` bucket are not touched.
+
+- [x] **11. Sample data** — _for R 10–13_
+  - Notebook in sample mode:
+    `MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample npm run start`
+    (the env set on the command line wins over `.env.local`).
+  - The owner captures ~15 home items with the phone, across 2–3 houses; some items get 2–3 photos.
+  - Publish with `MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample R2_BUCKET=ondesta-test npm run publish`.
+  - Done when: `ondesta-test` has the sample catalog, and the real `ondesta` database and bucket are unchanged.
+  - Result (2026-11-30): 13 items in 3 houses, published to `ondesta-test`; the real database and bucket are unchanged.
+    All items have 1 photo; add a few with 2–3 photos before Task 14.
+  - Found while capturing, and fixed in the phone app:
+    - the price mic gave `120g` when "reais" was cut off; it now pre-fills the first number heard and opens the keypad;
+    - a new description recording now replaces the text instead of appending to it (Req 2.4 updated).
+
+- [ ] **12. Categories** — _R 11.5–11.7, design: Categories_
+  - `categories.ts`, the classify step in publish, the category in the catalog, and the select on the notebook edit
+    form.
+  - The owner puts `OPENROUTER_API_KEY` in `notebook/.env.local`. I pick a free `OPENROUTER_MODEL`.
+  - Done when:
+    - publishing the sample data gives sensible categories;
+    - with a wrong key, publish still completes (items get "Outros") and retries next time;
+    - a category set by the owner survives a publish.
+
+- [ ] **13. Gallery with filters** — _R 10.1–10.2, R 11.1–11.4, R 13_
+  - New look (palette, fonts, sticker), masonry grid, filter bar or sheet, everything in the URL.
+  - The new `/` gallery; redirects from `/casa/<id>` and `/busca`.
+  - Done when: desktop and phone screenshots are approved by the owner; filters combine and survive Back; keyboard
+    and contrast checks pass.
+
+- [ ] **14. Slideshow / item view** — _R 10.3–10.6_
+  - Done when:
+    - prev/next follow the filtered list;
+    - ←/→ and swipe work;
+    - a shared `/item/<id>` link opens on its own, without the list;
+    - reduced motion removes the crossfade.
+
+- [ ] **15. Fuzzy search** — _R 12, design: Fuzzy search_
+  - Local typo-tolerant matching (unit tests), live results, the `/api/relacionados` route with cache and timeout.
+  - The owner adds `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` on Vercel.
+  - Done when:
+    - `cadera` finds the sample chair, with no AI call;
+    - `algo pra sentar` shows related items under its own heading;
+    - the same query again makes no OpenRouter call;
+    - with the key removed, "Nenhum item encontrado" is shown.
+
+- [ ] **16. Deploy and clean up**
+  - Push, which makes Vercel redeploy. The live site still reads the real bucket (empty until Saturday), so check the
+    new look locally against the sample bucket and live with the empty state.
+  - Empty `ondesta-test` and drop `ondesta_sample` when the sample data is no longer needed.

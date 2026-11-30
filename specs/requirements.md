@@ -47,7 +47,8 @@ quickly without typing.
 2. WHEN the owner starts a capture THE phone app SHALL require a house to be selected and SHALL remember the last house used.
 3. THE phone app SHALL let the owner take 1 to 3 photos per item, and retake or discard any of them before saving.
 4. WHEN the owner holds the description microphone button THE phone app SHALL transcribe the speech to pt-BR text
-   **on the device, without Internet**, and append it to the description field.
+   **on the device, without Internet**, and replace the description field's content with it. IF nothing is heard
+   THEN THE field SHALL keep its content.
 5. WHEN the owner holds the price microphone button THE phone app SHALL convert the speech to a whole number of reais
    and fill the price field.
 6. IF the spoken price cannot be read as a whole number THEN THE phone app SHALL leave the price empty and open a
@@ -149,7 +150,75 @@ shows accurate descriptions and prices.
 3. Cost: zero in v1 (Vercel Hobby, R2 free tier, no Atlas).
 4. All machines run Linux; the phone runs Android.
 
+# v1.1 — Website redesign, filters, fuzzy search (approved 2026-11-30)
+
+The v1 website works but looks bare, and it lists items only by house. The catalog will grow to hundreds of items,
+so visitors need to browse photos comfortably, narrow the list down, and find things even with typos or other words.
+
+## Requirement 10 — Gallery and slideshow
+
+**User story:** As a visitor, I want to browse the items as a photo gallery and look at them one by one in a
+large view, so that I can see what is for sale without reading a list.
+
+### Acceptance criteria
+
+1. THE item list SHALL be a masonry grid: each photo keeps its own shape, with the description over the bottom
+   of the photo and the price on a yellow price sticker.
+2. THE grid SHALL show 2 columns on a phone and up to 4 on a wide screen.
+3. WHEN a visitor opens an item THE website SHALL show it in a slideshow view: large photo, the other photos as
+   thumbnails, the full description, the price, the house name, and previous/next buttons that walk through the
+   same filtered list the visitor came from.
+4. THE slideshow view SHALL work with the keyboard (←/→ for previous/next) and by swiping on a phone.
+5. WHEN the visitor starts the slideshow from the gallery THE website SHALL open the first item of the current list.
+6. THE item view SHALL keep its own URL (`/item/<id>`), so an item can be shared as a link.
+
+## Requirement 11 — Filters and categories
+
+**User story:** As a visitor, I want to narrow the items by house, category and price, and sort them, so that I
+can find what interests me among hundreds of items.
+
+### Acceptance criteria
+
+1. THE gallery SHALL filter by house, by category and by a price range (from/to), and sort by newest, lowest price
+   or highest price.
+2. THE active filters SHALL be in the URL, so Back and shared links restore them.
+3. THE gallery SHALL show how many items match, and a way to clear the filters.
+4. WHEN no item matches THE website SHALL say so and offer to clear the filters.
+5. WHEN an item is published for the first time THE notebook SHALL give it one category from a fixed list,
+   chosen by an AI model from its description.
+6. THE owner SHALL be able to change an item's category on the notebook. A category set by the owner SHALL never be
+   replaced by the AI.
+7. IF the AI model is unavailable THEN THE publish SHALL still complete, with category "Outros" for the items it could
+   not classify, and SHALL try them again on the next publish.
+
+## Requirement 12 — Fuzzy search
+
+**User story:** As a visitor, I want the search to forgive typos and understand related words, so that I find
+items even when I do not type the owner's exact words.
+
+### Acceptance criteria
+
+1. THE search SHALL keep Req 7.5 and also match words with small typos (`cadera` finds `cadeira`,
+   `geladera` finds `geladeira`).
+2. THE search SHALL show results while the visitor types, without reloading the page, and keep the query in the
+   URL (Req 7.6).
+3. WHEN the typo-tolerant search finds nothing THE website SHALL ask an AI model for related words
+   (`algo pra sentar` → cadeira, sofá, banco, poltrona) and show the items that match them, under a heading that
+   says they are related items, not exact matches.
+4. THE website SHALL send the AI model only the visitor's query. No personal data is sent.
+5. IF the AI model is slow (more than 8 s) or unavailable THEN THE website SHALL show "Nenhum item encontrado"
+   instead of an error.
+6. THE website SHALL remember the AI answer for the same query for at least a day, so that repeated searches do not
+   use the free daily quota.
+
+## Requirement 13 — Look and feel
+
+1. THE website SHALL follow the approved visual design in `design.md` ("Website v1.1 visual design").
+2. THE website SHALL meet WCAG 2.2 AA for contrast, keyboard focus and text alternatives, and respect
+   "reduced motion".
+3. THE website SHALL stay usable on a phone first: the filters fold into a "Filtros" button on narrow screens.
+
 ## Out of scope for v1
 
-Buyer accounts, login, offers, orders, purchases, payment, email notifications (Gmail), categories, Atlas,
+Buyer accounts, login, offers, orders, purchases, payment, email notifications (Gmail), Atlas,
 a commerce-allowed host, multiple phones, editing photos, house deletion.
