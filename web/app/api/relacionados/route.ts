@@ -15,6 +15,8 @@ async function call(models: string[], key: string, query: string, signal: AbortS
       ...(models.length > 1 ? { models } : { model: models[0] }),
       temperature: 0,
       max_tokens: 200,
+      // "thinking" models (qwen3.7-flash, nemotron) spend the whole budget reasoning and return empty content
+      reasoning: { enabled: false },
       messages: [{ role: "user", content: relatedPrompt(query) }],
     }),
     signal,

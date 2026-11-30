@@ -314,8 +314,13 @@ Prices and counts sit right-aligned in their own boxes.
    Keys are never printed or committed.
    - `OPENROUTER_MODEL` may list several models separated by commas. OpenRouter falls back on errors, and the route
      retries once with the second model when the first answers without a word list. Both tries share the 8 s limit.
-   - Chosen 2026-11-30: `baidu/ernie-5.5-flash-preview:free,particle-ai/particle-1:free`, about 1 s each.
-     Nemotron (the categories model) answered empty here, and Gemma was rate-limited.
+   - First choice 2026-11-30: `baidu/ernie-5.5-flash-preview:free,particle-ai/particle-1:free`.
+     **The owner then switched to `qwen/qwen3.7-flash`** (a paid model, very cheap per call), on Vercel and locally.
+   - The request sends `reasoning: { enabled: false }`. "Thinking" models (qwen3.7-flash, nemotron) otherwise use
+     the whole `max_tokens` budget on reasoning and return empty content: `finish_reason=length`, which the
+     route logged as `resposta sem palavras: ""`. With reasoning off, qwen3.7-flash answers in about 1.3 s.
+   - Vercel reads only the variables set in its dashboard, never `.env.local`. A variable reaches a deployment
+     only after a redeploy.
    - Findings from Task 15:
      - the AI often answers phrases ("fone de ouvido"); they are split into words of 3+ letters, and any one
        matching is enough;
