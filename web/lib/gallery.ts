@@ -5,7 +5,7 @@ export type GalleryItem = {
   id: string;
   description: string;
   price: number;
-  photo: string; // URL of the first photo
+  photos: string[]; // URLs; the gallery shows the first
   category: string;
   houseId: string;
   houseName: string;
@@ -72,3 +72,10 @@ export const categoriesIn = (items: GalleryItem[]) =>
   [...new Set(items.map((i) => i.category))].sort((a, b) =>
     a === "Outros" ? 1 : b === "Outros" ? -1 : a.localeCompare(b, "pt"),
   );
+
+// Slideshow position (Req 10.3): null when the item is not in the filtered list (shown on its own, no prev/next)
+export function neighbors(list: GalleryItem[], id: string) {
+  const pos = list.findIndex((i) => i.id === id);
+  if (pos < 0) return null;
+  return { pos, total: list.length, prev: list[pos - 1] ?? null, next: list[pos + 1] ?? null };
+}

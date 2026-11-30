@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–13 done, next = task 14. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–14 done, next = task 15. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -136,12 +136,21 @@ Each task ends with its done-criteria checked. References point to `requirements
     - Owner's changes, then approved: rounded corners; 10% zoom on hover; background `#B8D7F9`.
       Gray text and borders were darkened to keep WCAG AA on the blue.
 
-- [ ] **14. Slideshow / item view** — _R 10.3–10.6_
+- [x] **14. Slideshow / item view** — _R 10.3–10.6_
   - Done when:
     - prev/next follow the filtered list;
     - ←/→ and swipe work;
     - a shared `/item/<id>` link opens on its own, without the list;
     - reduced motion removes the crossfade.
+  - Result (2026-11-30), checked with Playwright on the sample data:
+    - With Eletrônicos sorted by lowest price, the item opens at "1 de 5" with no ‹. →, › and ← move along the
+      list, and the filters stay in the URL.
+    - Back and Esc return to the filtered gallery.
+    - `/item/<id>` with no filters gives "6 de 13". An item outside the current filters is shown alone.
+    - Swipe left and right on a phone works.
+    - Reduced motion: the animation is `none` (otherwise `fade`).
+    - Shared link: title "Adaptadores · R$ 15" plus `og:image`.
+    - Not checked yet: the thumbnails. All sample items have 1 photo; check when items with 2–3 photos are added.
 
 - [ ] **15. Fuzzy search** — _R 12, design: Fuzzy search_
   - Local typo-tolerant matching (unit tests), live results, the `/api/relacionados` route with cache and timeout.

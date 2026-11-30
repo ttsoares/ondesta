@@ -1,6 +1,7 @@
 // Reads the catalog the notebook publishes to R2 (design.md "Publish" layout).
 // Types copied from notebook/lib/planPublish.ts (design: copied, not packaged).
 // shortcut: copied types, upgrade to a workspace package if they start to drift.
+import { idTime, type GalleryItem } from "./gallery.ts";
 
 export type CatalogHouse = { id: string; name: string; description: string; itemCount: number; coverPhoto: string };
 export type CatalogItem = { id: string; description: string; price: number; photos: string[]; category?: string }; // category: v1.1
@@ -35,3 +36,21 @@ export async function loadAllItems() {
 }
 
 export const brl = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+
+// What the gallery and the slideshow need: every item with its house, photo URLs and creation time (Req 10, 11)
+export async function loadGallery(): Promise<{ items: GalleryItem[]; houses: { id: string; name: string }[] }> {
+  const [houses, all] = await Promise.all([loadHouses(), loadAllItems()]);
+  return {
+    houses: houses.map(({ id, name }) => ({ id, name })),
+    items: all.map(({ item, house }) => ({
+      id: item.id,
+      description: item.description,
+      price: item.price,
+      photos: item.photos.map(photoUrl),
+      category: item.category ?? "Outros", // catalogs published before v1.1 have no category
+      houseId: house.id,
+      houseName: house.name,
+      ts: idTime(item.id),
+    })),
+  };
+}

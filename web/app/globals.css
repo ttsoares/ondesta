@@ -15,3 +15,10 @@
   outline: 2px solid var(--color-tinta);
   outline-offset: 2px;
 }
+
+/* slideshow crossfade (design.md principle 5) */
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

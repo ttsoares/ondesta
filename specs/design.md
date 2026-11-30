@@ -214,6 +214,12 @@ ondesta                                                                     Fech
 Cadeira de madeira…   Casa da Praia                                          ‹  12 de 38  ›
 ```
 On a phone the photo comes first, with text under it; swiping changes the item.
+- **Moving between items:** previous/next use `replace`, so Back leaves the slideshow in one step. **Esc** closes it.
+- **The bottom bar** shows only the arrows and the counter on a phone, since the description is right above.
+- **Shared links:** each item page sets its title ("Adaptadores · R$ 15") and `og:image`, so a link shared on
+  WhatsApp shows the item.
+- **Position:** `neighbors()` in `lib/gallery.ts` (unit-tested) finds it. An item outside the current filters, or
+  reached by a link without filters, is shown on its own or within the whole catalog.
 
 **Alignment:** everything left-aligned to one page margin, 24 px on a phone and 40 px on desktop.
 Prices and counts sit right-aligned in their own boxes.

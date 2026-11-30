@@ -90,7 +90,7 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
                 {/* plain img: photos come straight from R2 (no Vercel image optimization, free tier).
                     width/height give the usual phone-photo shape until the real one loads */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={i.photo} alt={i.description} width={1200} height={1600} loading="lazy" className="block h-auto w-full bg-white/40 transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none" />
+                <img src={i.photos[0]} alt={i.description} width={1200} height={1600} loading="lazy" className="block h-auto w-full bg-white/40 transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none" />
                 <span className="absolute top-2 right-2 -rotate-3 rounded-sm bg-etiqueta px-2 pt-0.5 font-cond text-lg leading-tight font-bold md:text-xl">
                   {brl.format(i.price)}
                 </span>

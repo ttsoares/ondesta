@@ -1,28 +1,28 @@
-import Link from "next/link";
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { brl, loadAllItems, photoUrl } from "@/lib/catalog";
+import { Suspense } from "react";
+import { Slideshow } from "@/components/Slideshow";
+import { brl, loadGallery } from "@/lib/catalog";
 
-// Req 7.4: all photos, description, price as R$ 1.200, house name. No buy/contact button in v1 (Req 7.8).
-export default async function ItemPage({ params }: PageProps<"/item/[id]">) {
+const find = async (id: string) => (await loadGallery()).items.find((i) => i.id === id);
+
+// Req 10.6: a shared /item/<id> link shows the item's description, price and photo in WhatsApp and the like
+export async function generateMetadata({ params }: PageProps<"/item/[id]">): Promise<Metadata> {
+  const item = await find((await params).id);
+  if (!item) return {};
+  const title = `${item.description.charAt(0).toUpperCase()}${item.description.slice(1)} · ${brl.format(item.price)}`;
+  return { title, description: `${item.houseName} · OndEsta`, openGraph: { title, images: [item.photos[0]] } };
+}
+
+// The slideshow view (Req 10.3–10.6). No buy/contact button (Req 7.8).
+export default async function ItemPage({ params, searchParams }: PageProps<"/item/[id]">) {
   const { id } = await params;
-  const found = (await loadAllItems()).find((x) => x.item.id === id);
-  if (!found) notFound();
-  const { item, house } = found;
+  await searchParams; // per-request render: the first HTML already knows the list position
+  const { items } = await loadGallery();
+  if (!items.some((i) => i.id === id)) notFound();
   return (
-    <article className="flex flex-col gap-6 md:flex-row">
-      <div className="flex flex-col gap-3 md:w-3/5">
-        {item.photos.map((f, i) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={f} src={photoUrl(f)} alt={`Foto ${i + 1} de ${item.description}`} className="w-full rounded" />
-        ))}
-      </div>
-      <div className="md:w-2/5">
-        <p className="text-3xl font-semibold">{brl.format(item.price)}</p>
-        <h1 className="mt-2 text-xl">{item.description}</h1>
-        <p className="mt-4 text-zinc-700">
-          Casa: <Link href={`/?casa=${house.id}`} className="underline">{house.name}</Link>
-        </p>
-      </div>
-    </article>
+    <Suspense>
+      <Slideshow key={id} items={items} id={id} />
+    </Suspense>
   );
 }

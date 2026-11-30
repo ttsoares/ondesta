@@ -1,0 +1,126 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { brl } from "@/lib/catalog";
+import { applyFilters, neighbors, parseFilters, toQuery, type GalleryItem } from "@/lib/gallery";
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const arrow = "flex h-11 w-11 items-center justify-center rounded-md font-cond text-3xl leading-none";
+
+// design.md "Slideshow / item view" (Req 10.3–10.6). Keyed by item id in the page, so the photo choice resets.
+export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const query = toQuery(parseFilters(new URLSearchParams(params)));
+  const qs = query ? `?${query}` : "";
+  const item = items.find((i) => i.id === id)!; // the page returns 404 before we get here
+  const nav = useMemo(() => neighbors(applyFilters(items, parseFilters(new URLSearchParams(query))), id), [items, query, id]);
+  const [photo, setPhoto] = useState(0);
+  const touchX = useRef<number | null>(null);
+
+  // replace: moving between slides does not pile up history, so Back returns to the gallery
+  const go = (to: GalleryItem | null | undefined) => to && router.replace(`/item/${to.id}${qs}`, { scroll: false });
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select")) return;
+      if (e.key === "ArrowLeft") go(nav?.prev);
+      else if (e.key === "ArrowRight") go(nav?.next);
+      else if (e.key === "Escape") router.push(`/${qs}`);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  const n = item.photos.length;
+  return (
+    <article className={nav && nav.total > 1 ? "pb-28" : ""}>
+      <p className="mb-5 flex justify-end font-cond text-lg">
+        <Link href={`/${qs}`} className="underline underline-offset-4">Fechar apresentação</Link>
+      </p>
+
+      <div className="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-12">
+        <div
+          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            const start = touchX.current;
+            touchX.current = null;
+            if (start === null) return;
+            const dx = e.changedTouches[0].clientX - start;
+            if (Math.abs(dx) > 50) go(dx < 0 ? nav?.next : nav?.prev); // swipe left = next
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            key={item.photos[photo]}
+            src={item.photos[photo]}
+            alt={n > 1 ? `Foto ${photo + 1} de ${n}: ${item.description}` : item.description}
+            className="mx-auto block h-auto max-h-[75vh] w-auto max-w-full animate-[fade_200ms_ease-out] rounded-lg motion-reduce:animate-none"
+          />
+          {n > 1 && (
+            <div className="mt-3 flex gap-3">
+              {item.photos.map((p, i) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-label={`Ver foto ${i + 1} de ${n}`}
+                  aria-pressed={i === photo}
+                  onClick={() => setPhoto(i)}
+                  className={`overflow-hidden rounded-md border-2 ${i === photo ? "border-tinta" : "border-transparent"}`}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p} alt="" className="h-20 w-16 object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div>
+          <h1 className="text-2xl leading-snug md:text-4xl md:leading-tight">{cap(item.description)}</h1>
+          <p className="mt-6 inline-block -rotate-2 rounded-sm bg-etiqueta px-3 pt-1 font-cond text-3xl font-bold md:text-4xl">
+            {brl.format(item.price)}
+          </p>
+          <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 font-cond text-xl">
+            <dt className="text-grafite">Casa</dt>
+            <dd>
+              <Link href={`/?casa=${item.houseId}`} className="underline underline-offset-4">{item.houseName}</Link>
+            </dd>
+            <dt className="text-grafite">Categoria</dt>
+            <dd>
+              <Link href={`/?cat=${encodeURIComponent(item.category)}`} className="underline underline-offset-4">{item.category}</Link>
+            </dd>
+          </dl>
+        </div>
+      </div>
+
+      {nav && nav.total > 1 && (
+        <nav aria-label="Navegar entre itens" className="fixed inset-x-0 bottom-0 border-t border-linha bg-parede">
+          <div aria-hidden className="h-0.5 bg-tinta" style={{ width: `${((nav.pos + 1) / nav.total) * 100}%` }} />
+          <div className="flex items-center gap-3 px-6 py-2 md:px-10">
+            {/* desktop only: on a phone the full description is right above */}
+            <p className="hidden min-w-0 flex-1 truncate md:block">
+              {cap(item.description)} <span className="font-cond text-grafite">{item.houseName}</span>
+            </p>
+            <span className="flex-1 md:hidden" />
+            {nav.prev ? (
+              <Link href={`/item/${nav.prev.id}${qs}`} replace scroll={false} aria-label="Item anterior" className={arrow}>‹</Link>
+            ) : (
+              <span aria-hidden className={`${arrow} opacity-30`}>‹</span>
+            )}
+            <span className="font-cond text-lg tabular-nums">
+              {nav.pos + 1} de {nav.total}
+            </span>
+            {nav.next ? (
+              <Link href={`/item/${nav.next.id}${qs}`} replace scroll={false} aria-label="Próximo item" className={arrow}>›</Link>
+            ) : (
+              <span aria-hidden className={`${arrow} opacity-30`}>›</span>
+            )}
+          </div>
+        </nav>
+      )}
+    </article>
+  );
+}

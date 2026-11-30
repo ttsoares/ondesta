@@ -1,10 +1,10 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { activeCount, applyFilters, categoriesIn, idTime, parseFilters, toQuery, type GalleryItem } from "../lib/gallery.ts";
+import { activeCount, applyFilters, categoriesIn, idTime, neighbors, parseFilters, toQuery, type GalleryItem } from "../lib/gallery.ts";
 
 // ObjectId-like ids: the first 8 hex digits are the creation time in seconds
 const item = (id: string, o: Partial<GalleryItem> = {}): GalleryItem => ({
-  id, description: `item ${id}`, price: 100, photo: `${id}.jpg`, category: "Outros", houseId: "h1", houseName: "Casa",
+  id, description: `item ${id}`, price: 100, photos: [`${id}.jpg`], category: "Outros", houseId: "h1", houseName: "Casa",
   ts: idTime(id), ...o,
 });
 const a = item("6b000001aaaaaaaaaaaaaaaa", { price: 50, category: "Móveis", description: "Cadeira de palha" });
@@ -45,5 +45,16 @@ describe("activeCount / categoriesIn", () => {
   });
   it("categories alphabetical, Outros last", () => {
     assert.deepEqual(categoriesIn([item("1", { category: "Outros" }), b, a, c]), ["Arte", "Móveis", "Outros"]);
+  });
+});
+
+describe("neighbors (slideshow)", () => {
+  it("prev/next follow the filtered list the visitor came from (Req 10.3)", () => {
+    const list = applyFilters(all, f("cat=Móveis")); // c, a
+    assert.deepEqual(neighbors(list, c.id), { pos: 0, total: 2, prev: null, next: a });
+    assert.deepEqual(neighbors(list, a.id), { pos: 1, total: 2, prev: c, next: null });
+  });
+  it("an item outside the list stands alone", () => {
+    assert.equal(neighbors(applyFilters(all, f("cat=Móveis")), b.id), null);
   });
 });
