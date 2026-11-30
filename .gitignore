@@ -1,2 +1,6 @@
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# editor swap files (vim keeps a copy of open files, e.g. .env.local with secrets)
+*.swp
+*.swo

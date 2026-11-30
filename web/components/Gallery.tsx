@@ -25,7 +25,29 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
     if (written.current.delete(q)) return;
     setF(parseFilters(new URLSearchParams(params))); // Back or a shared link: the URL wins
   }, [params]);
-  const list = useMemo(() => applyFilters(items, f), [items, f]);
+  const found = useMemo(() => applyFilters(items, f), [items, f]);
+
+  // Req 12.3: nothing found for the typed words → ask the AI for related words (after a pause, so typing
+  // does not fire a request per key); the answer is cached on the server for 7 days
+  const needAI = f.q.length >= 2 && found.length === 0;
+  const [ai, setAi] = useState<{ q: string; words: string[] }>({ q: "", words: [] });
+  useEffect(() => {
+    if (!needAI) return;
+    const ctrl = new AbortController();
+    const t = setTimeout(() => {
+      fetch(`/api/relacionados?q=${encodeURIComponent(f.q)}`, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.json() : []))
+        .then((words: string[]) => setAi({ q: f.q, words }))
+        .catch(() => {}); // aborted by a newer query
+    }, 400);
+    return () => {
+      clearTimeout(t);
+      ctrl.abort();
+    };
+  }, [needAI, f.q]);
+  const aiDone = needAI && ai.q === f.q;
+  const related = useMemo(() => (aiDone && ai.words.length ? applyFilters(items, f, ai.words) : []), [aiDone, ai, items, f]);
+  const list = needAI ? related : found;
   const cats = useMemo(() => categoriesIn(items), [items]);
   const sheet = useRef<HTMLDialogElement>(null);
   const query = toQuery(f);
@@ -60,7 +82,15 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
           Filtros{active ? ` (${active})` : ""}
         </button>
         <p role="status" className="text-grafite">
-          {f.q ? <>{plural(list.length)} para “{f.q}”</> : plural(list.length)}
+          {!f.q
+            ? plural(list.length)
+            : !needAI
+              ? <>{plural(list.length)} para “{f.q}”</>
+              : !aiDone
+                ? <>Nada com “{f.q}”. Procurando itens relacionados…</>
+                : related.length
+                  ? <>Nada com “{f.q}”. {related.length === 1 ? "1 item relacionado" : `${related.length} itens relacionados`} ({ai.words.slice(0, 4).join(", ")}…)</>
+                  : <>Nenhum item encontrado para “{f.q}”.</>}
         </p>
         {active > 0 && (
           <button type="button" onClick={clear} className="underline underline-offset-4">Limpar filtros</button>
@@ -68,16 +98,16 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
         {f.q && (
           <button type="button" onClick={() => set({ q: "" })} className="underline underline-offset-4">Limpar busca</button>
         )}
-        {list.length > 0 && (
+        {list.length > 0 && !needAI && (
           <Link href={`/item/${list[0].id}${query ? `?${query}` : ""}`} className="ml-auto font-semibold underline underline-offset-4">
             Ver em apresentação
           </Link>
         )}
       </div>
 
-      {list.length === 0 ? (
+      {needAI && !aiDone ? null : list.length === 0 ? (
         <div className="mt-10 font-cond text-xl">
-          <p>Nenhum item com esses filtros{f.q ? " e essa busca" : ""}.</p>
+          <p>{f.q ? "Nenhum item encontrado." : "Nenhum item com esses filtros."}</p>
           <button type="button" onClick={() => router.replace("/", { scroll: false })} className="mt-3 rounded-md bg-tinta px-4 py-2 font-semibold text-parede">
             Ver todos os itens
           </button>

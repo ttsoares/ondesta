@@ -310,7 +310,19 @@ Prices and counts sit right-aligned in their own boxes.
    - the client runs step 1 with each word, any one of them matching.
    - Cache: `unstable_cache` keyed by the normalized query, revalidated after 7 days (Req 12.6).
    - Errors and HTTP 429 return `[]`.
-3. **Env on Vercel:** `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`. Keys are never printed or committed.
+3. **Env on Vercel** (and in `web/.env.local` for local dev): `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`.
+   Keys are never printed or committed.
+   - `OPENROUTER_MODEL` may list several models separated by commas. OpenRouter falls back on errors, and the route
+     retries once with the second model when the first answers without a word list. Both tries share the 8 s limit.
+   - Chosen 2026-11-30: `baidu/ernie-5.5-flash-preview:free,particle-ai/particle-1:free`, about 1 s each.
+     Nemotron (the categories model) answered empty here, and Gemma was rate-limited.
+   - Findings from Task 15:
+     - the AI often answers phrases ("fone de ouvido"); they are split into words of 3+ letters, and any one
+       matching is enough;
+     - AI words match exactly, with no typo tolerance ("toca" from toca-discos had matched "coçador");
+     - the answer varies between calls, and the first good answer is the one cached for 7 days.
+   - Timing: the gallery list follows the typing after a 300 ms pause. The AI is asked 400 ms after a search with
+     no results, so typing doesn't fire a request per key.
 4. **Privacy:** OpenRouter free models may log prompts. Only the visitor's query is sent for search, and only the
    public item descriptions for categories.
 

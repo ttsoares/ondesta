@@ -58,3 +58,15 @@ describe("neighbors (slideshow)", () => {
     assert.equal(neighbors(applyFilters(all, f("cat=Móveis")), b.id), null);
   });
 });
+
+describe("search in the gallery (Req 12)", () => {
+  const chair = item("6b000004dddddddddddddddd", { description: "Cadeira velha" });
+  const typo = item("6b000005eeeeeeeeeeeeeeee", { description: "Cadera de praia" }); // newer, but a typo match
+  it("exact matches first, then typo matches", () => {
+    assert.deepEqual(applyFilters([typo, chair], f("q=cadeira")).map((i) => i.id), [chair.id, typo.id]);
+  });
+  it("related words replace the query and still respect the other filters", () => {
+    assert.deepEqual(applyFilters(all, f("q=algo pra sentar&casa=h1"), ["cadeira", "sofá"]).map((i) => i.id), [a.id]);
+    assert.deepEqual(applyFilters(all, f("q=algo pra sentar&casa=h2"), ["cadeira"]), []);
+  });
+});

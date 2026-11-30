@@ -1,5 +1,5 @@
 // Gallery filters (Req 11.1–11.4): parsed from and written to the URL, applied on the client. Pure, unit-tested.
-import { matches } from "./search.ts";
+import { matchesAny, score } from "./search.ts";
 
 export type GalleryItem = {
   id: string;
@@ -52,19 +52,25 @@ export function toQuery(f: Filters): string {
 // Filters that narrow the list (search is shown on its own, so it is not counted)
 export const activeCount = (f: Filters) => (f.casa ? 1 : 0) + f.cats.length + (f.de !== null || f.ate !== null ? 1 : 0);
 
-export function applyFilters(items: GalleryItem[], f: Filters): GalleryItem[] {
-  const out = items.filter(
-    (i) =>
-      (!f.casa || i.houseId === f.casa) &&
-      (f.cats.length === 0 || f.cats.includes(i.category)) &&
-      (f.de === null || i.price >= f.de) &&
-      (f.ate === null || i.price <= f.ate) &&
-      (!f.q || matches(i.description, f.q)),
-  );
+// related: words from the AI fallback (Req 12.3); when given, they replace the typed query (any one matches)
+export function applyFilters(items: GalleryItem[], f: Filters, related?: string[]): GalleryItem[] {
+  const rank = new Map<string, number>(); // search score, for "exact matches first"
+  const out = items.filter((i) => {
+    if (f.casa && i.houseId !== f.casa) return false;
+    if (f.cats.length && !f.cats.includes(i.category)) return false;
+    if (f.de !== null && i.price < f.de) return false;
+    if (f.ate !== null && i.price > f.ate) return false;
+    if (related) return matchesAny(i.description, related);
+    if (!f.q) return true;
+    const s = score(i.description, f.q);
+    rank.set(i.id, s);
+    return s > 0;
+  });
   const byNew = (a: GalleryItem, b: GalleryItem) => b.ts - a.ts || a.id.localeCompare(b.id);
   if (f.ordem === "menor") return out.sort((a, b) => a.price - b.price || byNew(a, b));
   if (f.ordem === "maior") return out.sort((a, b) => b.price - a.price || byNew(a, b));
-  return out.sort(byNew);
+  // default order with a search: exact matches before typo matches (Req 12.1), newest first within each
+  return out.sort((a, b) => (rank.get(b.id) ?? 0) - (rank.get(a.id) ?? 0) || byNew(a, b));
 }
 
 // Categories present in the items, alphabetical (pt) with "Outros" last: same order as the notebook's list

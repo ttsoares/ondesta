@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–14 done, next = task 15. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–15 done, next = task 16. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -152,7 +152,7 @@ Each task ends with its done-criteria checked. References point to `requirements
     - Shared link: title "Adaptadores · R$ 15" plus `og:image`.
     - Not checked yet: the thumbnails. All sample items have 1 photo; check when items with 2–3 photos are added.
 
-- [ ] **15. Fuzzy search** — _R 12, design: Fuzzy search_
+- [x] **15. Fuzzy search** — _R 12, design: Fuzzy search_
   - Local typo-tolerant matching (unit tests), live results, the `/api/relacionados` route with cache and timeout.
   - The owner adds `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` on Vercel.
   - Done when:
@@ -160,6 +160,16 @@ Each task ends with its done-criteria checked. References point to `requirements
     - `algo pra sentar` shows related items under its own heading;
     - the same query again makes no OpenRouter call;
     - with the key removed, "Nenhum item encontrado" is shown.
+  - Result (2026-11-30), on the sample data (which has no chair, so other typos were used):
+    - "carregadr" finds "Carregador de celular" and "luminaira" finds the LED lamp, with 0 AI calls, while typing
+      and with the focus kept in the box.
+    - "algo para ouvir música" gives "1 item relacionado", the "Fone sem fio".
+    - The same query again: 8–18 ms, served from the cache, with no OpenRouter call.
+    - With an empty `OPENROUTER_API_KEY`: "Nenhum item encontrado para …", no error on the page.
+    - Fixed along the way:
+      - AI phrases didn't match ("fone de ouvido");
+      - typo tolerance on AI words gave a false match ("toca" found "coçador");
+      - a free model answered without a list; it now retries with the second model.
 
 - [ ] **16. Deploy and clean up**
   - Push, which makes Vercel redeploy. The live site still reads the real bucket (empty until Saturday), so check the

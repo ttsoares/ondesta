@@ -1,13 +1,30 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 
-// Header search: on the gallery it keeps the other filters; elsewhere it opens the gallery with ?q= (Req 7.6)
+// Header search. On the gallery the list follows the typing (Req 12.2), keeping the other filters; elsewhere
+// Buscar opens the gallery with ?q=. The query is always in the URL (Req 7.6).
 export function SearchBox() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const current = pathname === "/" ? (params.get("q") ?? "") : "";
+  const onGallery = pathname === "/";
+  const current = onGallery ? (params.get("q") ?? "") : "";
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const input = useRef<HTMLInputElement>(null);
+  const [value, setValue] = useState(current);
+  // follow the URL (Back, "Limpar busca", another page) but never while the visitor is typing here
+  useEffect(() => {
+    if (document.activeElement !== input.current) setValue(current);
+  }, [current]);
+
+  const url = (q: string) => {
+    const next = new URLSearchParams(onGallery ? params : undefined);
+    if (q.trim()) next.set("q", q.trim());
+    else next.delete("q");
+    return `/${next.size ? `?${next}` : ""}`;
+  };
 
   return (
     <form
@@ -15,21 +32,25 @@ export function SearchBox() {
       className="flex min-w-0 flex-1 basis-64 md:max-w-xl"
       onSubmit={(e) => {
         e.preventDefault();
-        const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
-        const next = new URLSearchParams(pathname === "/" ? params : undefined);
-        if (q) next.set("q", q);
-        else next.delete("q");
-        router.push(`/${next.size ? `?${next}` : ""}`);
+        clearTimeout(timer.current);
+        router.push(url(String(new FormData(e.currentTarget).get("q") ?? "")));
       }}
     >
       <label htmlFor="q" className="sr-only">Buscar itens</label>
       <input
-        key={current} /* reset when Back changes the query */
+        ref={input}
         id="q"
         name="q"
         type="search"
-        defaultValue={current}
+        value={value}
         placeholder="Buscar itens…"
+        onChange={(e) => {
+          const q = e.target.value;
+          setValue(q);
+          if (!onGallery) return;
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => router.replace(url(q), { scroll: false }), 300); // a pause, not every key
+        }}
         className="min-w-0 flex-1 border-b-2 border-tinta bg-transparent px-1 py-2 font-cond text-xl placeholder:text-grafite focus-visible:outline-offset-4"
       />
       <button className="ml-3 rounded-md bg-tinta px-4 font-cond text-lg font-semibold text-parede">Buscar</button>
