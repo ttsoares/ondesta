@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–8 done. Next = task 9. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–9 done. Next = task 10. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -53,14 +53,21 @@ Each task ends with its done-criteria checked. References point to `requirements
   - Cron line installed on the notebook; restore steps in `notebook/README.md`.
   - Done when: a restore into a scratch DB gives the same item count.
 
-- [ ] **9. Phone: standalone release APK** — _R 2, design: Phone app_
+- [x] **9. Phone: standalone release APK** — _R 2, design: Phone app_
   - `cd phone/android && ./gradlew assembleRelease`: the JS bundle is inside the APK, no Metro, no cable.
     Signed with the debug keystore that `expo prebuild` sets up (fine for sideloading on the owner's phone;
     a real keystore only if it ever goes to a store). Install with `adb install -r app-release.apk`.
   - Done when: with the cable unplugged and the notebook's dev tools stopped (only `npm run start` of the notebook
     running), the installed app opens, keeps its settings and saves an item.
+  - Result (2026-11-30): 68 MB APK (all 4 CPU types), installed over the debug app with its settings kept.
+    With the cable unplugged, it saved "bolas de gude" with its photo to the notebook.
 
 - [ ] **10. End-to-end check (v1 acceptance)**
+  0. Switch from the test bucket to the real one:
+     - In the Cloudflare dashboard, enable the public r2.dev URL on bucket `ondesta`.
+     - Set `R2_BUCKET=ondesta` in `notebook/.env.local`.
+     - On Vercel, set `CATALOG_URL` to the `ondesta` r2.dev URL, then redeploy.
+     - Optional: delete the "Casa Teste" / "bobina vortex" test data from the notebook first.
   1. Phone on the notebook AP, **airplane mode with Wi-Fi on**: capture 3 items (one with 3 photos).
   2. All 3 appear on the notebook. Edit the price of one, delete another.
   3. `npm run publish` on the notebook with Internet → counts printed.

@@ -12,17 +12,23 @@ npm test           # unit tests
 
 ## Backup
 
-Every night at 02:00 cron saves the database and the photos into `~/OndEsta-backup/<YYYY-MM-DD>/`
-(installed with `crontab -e`):
+`scripts/mongo-backup.sh` saves the database and the photos into `~/OndEsta-backup/<YYYY-MM-DD>/`.
+Cron calls it every 15 minutes (installed with `crontab -e`):
 
 ```
-0 2 * * * { /usr/bin/mongodump --quiet --db ondesta --out $HOME/OndEsta-backup/$(date +\%F) && /usr/bin/rsync -a $HOME/OndEsta-data/photos/ $HOME/OndEsta-backup/$(date +\%F)/photos/; } >> $HOME/OndEsta-backup/backup.log 2>&1
+*/15 * * * * /home/ttsoares/ondesta/notebook/scripts/mongo-backup.sh ondesta $HOME/OndEsta-backup/ $HOME/OndEsta-data/photos >> $HOME/OndEsta-backup/backup.log 2>&1
 ```
 
-- If the notebook is off or asleep at 02:00, that night is skipped.
-- `backup.log` stays empty while everything works. Any error ends up there.
-- Old folders are never deleted. Remove them by hand when the disk fills.
-- To make one right now, run the same commands with `%` instead of `\%`.
+- **Once a day:** it does the backup the first time it runs on a day the notebook is on. A fixed 02:00 job never
+  ran, because the notebook is off at night.
+- **Unchanged data:** when nothing changed since the newest backup, it writes no new folder.
+- **New photos:** unchanged photos are hard links to the previous backup, so a new daily copy only costs disk
+  space for the new photos.
+- **Cleanup:** folders older than 30 days are deleted, but the newest one is always kept.
+  Only folders named exactly `YYYY-MM-DD` are touched.
+- **Log:** `backup.log` gets one line a day (saved / no change / deleted), plus any error.
+  After an error it tries again 15 minutes later.
+- **Backup right now:** run `rm ~/.cache/mongo-backup/ondesta.last` and then the command from the cron line.
 
 ## Restore
 

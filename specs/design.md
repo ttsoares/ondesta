@@ -169,12 +169,17 @@ The pure function `planPublish(items, houses, lastPublishedAt)` (what to upload,
 
 ## Backup
 
-Cron on the notebook (pattern from WhereIsIt `BACKUP_RESTORE.txt`):
-```
-0 2 * * * { /usr/bin/mongodump --quiet --db ondesta --out $HOME/OndEsta-backup/$(date +\%F) && /usr/bin/rsync -a $HOME/OndEsta-data/photos/ $HOME/OndEsta-backup/$(date +\%F)/photos/; } >> $HOME/OndEsta-backup/backup.log 2>&1
-```
-Restore: `mongorestore --drop --nsInclude 'ondesta.*' <dir>`, copy the photos back, reset `meta.lastPublishedAt` and publish (steps in `notebook/README.md`). The notebook only runs when it is
-switched on; the cron simply skips days it is off.
+`notebook/scripts/mongo-backup.sh <db> <folder-prefix> [photos-dir]` runs from cron every 15 minutes.
+
+- **Once a day:** it does real work once per day the notebook is on. A fixed 02:00 cron never ran, because the
+  notebook is off at night.
+- **Unchanged data:** it keeps the new dump only if it differs from the newest backup, compared with `diff -r`.
+  Repeated dumps of unchanged data are byte-identical.
+- **Photos:** copied with `rsync --link-dest` (hard links to the previous backup).
+- **Cleanup:** deletes `<prefix>YYYY-MM-DD` folders older than 30 days, but always keeps the newest one.
+
+Restore: `mongorestore --drop --nsInclude 'ondesta.*' <dir>`, copy the photos back, reset `meta.lastPublishedAt`
+and publish (steps in `notebook/README.md`).
 
 ## Testing strategy
 

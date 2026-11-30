@@ -18,8 +18,53 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Task 6 done: `npm run publish` (in `notebook/`) syncs to Cloudflare R2.
 - Task 7 done: website live at https://ondesta.vercel.app/ (Vercel, imported from GitHub, root `web/`; redeploys on push).
   `CATALOG_URL` = public r2.dev URL of `ondesta-test` for now; switch to the `ondesta` bucket's URL in task 10.
-- Task 8 done: nightly backup at 02:00 into `~/OndEsta-backup/<date>/` (cron); restore steps in `notebook/README.md`.
-- **Next: task 9** in `specs/tasks.md` — standalone release APK.
+- Task 8 done: daily backup into `~/OndEsta-backup/<date>/`. `notebook/scripts/mongo-backup.sh` runs from cron every 15 min, works once a day,
+  skips unchanged data and deletes backups older than 30 days. Restore steps are in `notebook/README.md`.
+- Task 9 done: standalone release APK on the phone (no Metro, no cable needed).
+- **Next: task 10** in `specs/tasks.md`: end-to-end check, starting with the switch to the real `ondesta` bucket.
+
+## Resume here
+
+**Current data:**
+- **Real database `ondesta`:** house "Casa Teste" with two draft items, "bobina vortex" (R$ 200) and "bolas de gude" (R$ 20), never published.
+- **R2 bucket `ondesta-test`:** a one-item test catalog ("Sofá de couro, 3 lugares"), plus a few unreferenced test photos.
+- **R2 bucket `ondesta`:** empty.
+- **Live website:** reads `ondesta-test`, so it shows only the Sofá.
+
+**Notebook** (in `notebook/`):
+```bash
+# mongod starts at boot (systemd, enabled)
+npm run build && npm run start       # http://192.168.12.1:3000 for the phone, http://localhost:3000 here
+npm run publish                      # needs Internet; R2_BUCKET in .env.local picks the bucket
+```
+Turn the hotspot on first: `wihotspot` (SSID `Dell`). ufw allows port 3000 only on `ap0`.
+
+**Phone dev build** (in `phone/`; the LG K51s on USB with debugging on, `adb devices` lists it):
+```bash
+# toolchain, already set in ~/.bashrc
+export JAVA_HOME=~/.local/jdk-17 ANDROID_HOME=~/Android/Sdk
+export PATH=$JAVA_HOME/bin:$ANDROID_HOME/platform-tools:$PATH
+
+npx expo prebuild -p android             # only after app.json changes or a new native package
+(cd android && ./gradlew assembleDebug)
+adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+adb reverse tcp:8081 tcp:8081
+npx expo start --dev-client --localhost --port 8081     # Metro, keep it running
+adb shell am start -a android.intent.action.VIEW \
+  -d "exp+ondesta://expo-development-client/?url=http%3A%2F%2Flocalhost%3A8081" com.ttsoares.ondesta
+```
+- **Release APK (the one for use in the houses):** run `(cd android && ./gradlew assembleRelease)` and then
+  `adb install -r android/app/build/outputs/apk/release/app-release.apk`.
+  - The JS is inside the APK, so you don't need Metro, `adb reverse` or the cable.
+  - It's signed with the same debug key as the dev build, so it installs over it and keeps the settings.
+  - After a dev session, reinstall the release APK.
+- **App settings on the phone:** URL `http://192.168.12.1:3000` plus the `PHONE_TOKEN` from `notebook/.env.local`.
+- **Pitfalls:** the Expo SDK 58 gotchas (FormData `File` parts, mic permission, edge-to-edge layout) are in
+  `specs/design.md` under "Phone app".
+
+**Tests:** run `npm test` in `phone/`, `notebook/` and `web/`.
+
+**Website:** `web/` on Vercel; every push to `main` redeploys it. Its only env variable is `CATALOG_URL`.
 
 ## Facts checked on the notebook
 
