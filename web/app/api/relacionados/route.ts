@@ -47,6 +47,11 @@ async function ask(query: string): Promise<string[]> {
 const cached = unstable_cache(ask, ["relacionados-v1"], { revalidate: 7 * 24 * 3600 });
 
 export async function GET(request: Request) {
+  // Each new query is a paid OpenRouter call: answer only OndEsta's own pages. Browsers set Sec-Fetch-Site
+  // themselves (pages cannot change it), so other sites cannot use this route; a script can fake it, so the
+  // real cap is the credit limit on the OpenRouter key (security review, 2026-11-30).
+  // shortcut: no per-IP rate limit (needs a shared store on Vercel); add one if the OpenRouter bill shows abuse
+  if (request.headers.get("sec-fetch-site") !== "same-origin") return Response.json([], { status: 403 });
   const raw = new URL(request.url).searchParams.get("q") ?? "";
   const query = normalize(raw).replace(/\s+/g, " ").trim().slice(0, MAX_QUERY);
   if (query.length < 2) return Response.json([]);

@@ -330,7 +330,11 @@ Prices and counts sit right-aligned in their own boxes.
      - the answer varies between calls, and the first good answer is the one cached for 7 days.
    - Timing: the gallery list follows the typing after a 300 ms pause. The AI is asked 400 ms after a search with
      no results, so typing doesn't fire a request per key.
-4. **Privacy:** OpenRouter free models may log prompts. Only the visitor's query is sent for search, and only the
+4. **Abuse:** each new query is a paid call (qwen3.7-flash).
+   - The route answers only requests a browser marks `Sec-Fetch-Site: same-origin`; others get 403.
+   - Scripts can fake that header, so the real cap is a **credit limit on the OpenRouter key** (owner, dashboard).
+   - No per-IP rate limit yet: it needs a shared store on Vercel (shortcut noted in the route).
+5. **Privacy:** OpenRouter free models may log prompts. Only the visitor's query is sent for search, and only the
    public item descriptions for categories.
 
 ## Error handling

@@ -22,6 +22,12 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
   skips unchanged data and deletes backups older than 30 days. Restore steps are in `notebook/README.md`.
 - Task 9 done: standalone release APK on the phone (no Metro, no cable needed).
 - Task 10 done (2026-11-30): end-to-end check passed with test items on the real bucket `ondesta`. **v1 is accepted.**
+- v1.1 done (2026-11-30, tasks 11–16):
+  - new website look: gallery with filters, slideshow item view, typo-tolerant search with AI related words;
+  - AI categories at publish;
+  - AI model `qwen/qwen3.7-flash` (`OPENROUTER_*` in `notebook/.env.local`, `web/.env.local` and on Vercel);
+  - sample data kept in sample mode (see below).
+- **Before Saturday:** restart the notebook app in **normal** mode. Right now it runs in sample mode.
 - **Next:** first real capture in the houses (Saturdays). On `http://localhost:3000`, create the real houses;
   on the phone, capture the items; back home with Internet, run `npm run publish`.
 
@@ -50,6 +56,11 @@ MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample npm run start               
 MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample R2_BUCKET=ondesta-test npm run publish  # → test bucket
 ```
 Use the plain commands above for the real thing (Saturdays).
+
+**Removing the sample data** (when it's no longer needed):
+1. On http://localhost:3000, running in sample mode, delete every sample item.
+2. Run the sample publish command above. That deletes their photos from `ondesta-test`.
+3. Run `mongosh ondesta_sample --eval 'db.dropDatabase()'` and `rm -rf ~/OndEsta-sample`.
 Turn the hotspot on first: `wihotspot` (SSID `Dell`). ufw allows port 3000 only on `ap0`.
 
 **Phone dev build** (in `phone/`; the LG K51s on USB with debugging on, `adb devices` lists it):

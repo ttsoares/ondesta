@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–15 done, next = task 16. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–16 done: v1.1 complete. Open: slideshow thumbnails (needs sample items with 2–3 photos). Real capture in the houses on Saturdays. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -171,7 +171,15 @@ Each task ends with its done-criteria checked. References point to `requirements
       - typo tolerance on AI words gave a false match ("toca" found "coçador");
       - a free model answered without a list; it now retries with the second model.
 
-- [ ] **16. Deploy and clean up**
+- [x] **16. Deploy and clean up**
   - Push, which makes Vercel redeploy. The live site still reads the real bucket (empty until Saturday), so check the
     new look locally against the sample bucket and live with the empty state.
   - Empty `ondesta-test` and drop `ondesta_sample` when the sample data is no longer needed.
+  - Result (2026-11-30):
+    - Live check: `/` (desktop and phone) shows the new look and "Nenhum item publicado ainda", with no console
+      errors. `/busca` redirects (307); an unknown house, item or page gives 404.
+    - Live `/api/relacionados` with qwen3.7-flash: "algo pra sentar" → cadeira, sofá, banco… in 1.8 s; repeated, 0.6 s.
+    - Security review follow-up: the route answers only same-origin browser requests (403 otherwise). The gallery
+      still gets its related items.
+    - Sample data kept on purpose: the owner will add items with 2–3 photos to check the slideshow thumbnails.
+      Removal steps are in the README ("Sample mode").
