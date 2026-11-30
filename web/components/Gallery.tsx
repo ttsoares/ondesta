@@ -1,0 +1,175 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { brl } from "@/lib/catalog";
+import { SORTS, activeCount, applyFilters, categoriesIn, parseFilters, toQuery, type Filters, type GalleryItem } from "@/lib/gallery";
+
+type House = { id: string; name: string };
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1); // the owner's words, verbatim otherwise
+const plural = (n: number) => (n === 1 ? "1 item" : `${n} itens`);
+const field = "rounded-md border border-linha bg-white px-2 py-1.5 font-cond text-lg";
+
+// design.md "Website v1.1 visual design": masonry gallery + filters in the URL (Req 10.1–10.2, 11.1–11.4, 13)
+export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House[] }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  // own state, not straight from the URL: the URL updates a moment after replace(), so a second change made
+  // right away (type a price, then change the sort) would rebuild from the old URL and drop the first one
+  const [f, setF] = useState(() => parseFilters(new URLSearchParams(params)));
+  const written = useRef(new Set<string>()); // URLs this gallery wrote: when they arrive, they are not news
+  useEffect(() => {
+    const q = toQuery(parseFilters(new URLSearchParams(params)));
+    if (written.current.delete(q)) return;
+    setF(parseFilters(new URLSearchParams(params))); // Back or a shared link: the URL wins
+  }, [params]);
+  const list = useMemo(() => applyFilters(items, f), [items, f]);
+  const cats = useMemo(() => categoriesIn(items), [items]);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const query = toQuery(f);
+  const active = activeCount(f);
+
+  // replace, not push: typing a price must not fill the history; Back from an item still restores the list
+  const set = (patch: Partial<Filters>) => {
+    setF((prev) => {
+      const next = { ...prev, ...patch };
+      const q = toQuery(next);
+      written.current.add(q);
+      queueMicrotask(() => router.replace(q ? `/?${q}` : "/", { scroll: false })); // not during a render
+      return next;
+    });
+  };
+  const clear = () => set({ casa: "", cats: [], de: null, ate: null });
+
+  if (items.length === 0) return <p className="mt-10 font-cond text-xl text-grafite">Nenhum item publicado ainda.</p>;
+
+  const controls = <Controls f={f} houses={houses} cats={cats} set={set} />;
+
+  return (
+    <>
+      <div className="hidden flex-wrap items-end gap-x-8 gap-y-4 border-y border-linha py-4 md:flex">{controls}</div>
+
+      <div className="mt-4 mb-5 flex flex-wrap items-baseline gap-x-5 gap-y-2 font-cond text-lg">
+        <button
+          type="button"
+          onClick={() => sheet.current?.showModal()}
+          className="rounded-md border border-tinta px-3 py-1 font-semibold md:hidden"
+        >
+          Filtros{active ? ` (${active})` : ""}
+        </button>
+        <p role="status" className="text-grafite">
+          {f.q ? <>{plural(list.length)} para “{f.q}”</> : plural(list.length)}
+        </p>
+        {active > 0 && (
+          <button type="button" onClick={clear} className="underline underline-offset-4">Limpar filtros</button>
+        )}
+        {f.q && (
+          <button type="button" onClick={() => set({ q: "" })} className="underline underline-offset-4">Limpar busca</button>
+        )}
+        {list.length > 0 && (
+          <Link href={`/item/${list[0].id}${query ? `?${query}` : ""}`} className="ml-auto font-semibold underline underline-offset-4">
+            Ver em apresentação
+          </Link>
+        )}
+      </div>
+
+      {list.length === 0 ? (
+        <div className="mt-10 font-cond text-xl">
+          <p>Nenhum item com esses filtros{f.q ? " e essa busca" : ""}.</p>
+          <button type="button" onClick={() => router.replace("/", { scroll: false })} className="mt-3 rounded-md bg-tinta px-4 py-2 font-semibold text-parede">
+            Ver todos os itens
+          </button>
+        </div>
+      ) : (
+        <ul className="columns-2 gap-3 md:columns-3 md:gap-5 xl:columns-4">
+          {list.map((i) => (
+            <li key={i.id} className="mb-3 break-inside-avoid md:mb-5">
+              <Link href={`/item/${i.id}${query ? `?${query}` : ""}`} className="group relative block overflow-hidden rounded-lg">
+                {/* plain img: photos come straight from R2 (no Vercel image optimization, free tier).
+                    width/height give the usual phone-photo shape until the real one loads */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={i.photo} alt={i.description} width={1200} height={1600} loading="lazy" className="block h-auto w-full bg-white/40 transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none" />
+                <span className="absolute top-2 right-2 -rotate-3 rounded-sm bg-etiqueta px-2 pt-0.5 font-cond text-lg leading-tight font-bold md:text-xl">
+                  {brl.format(i.price)}
+                </span>
+                <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-3 pt-12 pb-3 text-white">
+                  <span className="line-clamp-2 text-base leading-snug md:text-lg">{cap(i.description)}</span>
+                  <span className="mt-1 block font-cond text-sm text-white/85 md:text-base">{i.houseName}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {/* phone: the same controls in a bottom sheet (Req 13.3); <dialog> gives focus trap and Esc */}
+      <dialog
+        ref={sheet}
+        aria-label="Filtros"
+        className="m-0 mt-auto max-h-[85vh] w-full max-w-none rounded-t-2xl bg-parede p-6 backdrop:bg-black/40 md:hidden"
+      >
+        <div className="flex flex-col gap-5">{controls}</div>
+        <button type="button" onClick={() => sheet.current?.close()} className="mt-6 w-full rounded-md bg-tinta py-3 font-cond text-xl font-semibold text-parede">
+          Ver {plural(list.length)}
+        </button>
+      </dialog>
+    </>
+  );
+}
+
+function Controls({ f, houses, cats, set }: { f: Filters; houses: House[]; cats: string[]; set: (p: Partial<Filters>) => void }) {
+  const digits = (v: string) => (v.replace(/\D/g, "") === "" ? null : Number(v.replace(/\D/g, "")));
+  return (
+    <>
+      <label className="flex flex-col gap-1">
+        <span className="font-cond text-base text-grafite">Casa</span>
+        <select value={f.casa} onChange={(e) => set({ casa: e.target.value })} className={field}>
+          <option value="">Todas as casas</option>
+          {houses.map((h) => (
+            <option key={h.id} value={h.id}>{h.name}</option>
+          ))}
+        </select>
+      </label>
+
+      <fieldset className="flex min-w-0 flex-col gap-1">
+        <legend className="mb-1 font-cond text-base text-grafite">Categoria</legend>
+        <div className="flex flex-wrap gap-2">
+          {cats.map((c) => {
+            const on = f.cats.includes(c);
+            return (
+              <button
+                key={c}
+                type="button"
+                aria-pressed={on}
+                onClick={() => set({ cats: on ? f.cats.filter((x) => x !== c) : [...f.cats, c] })}
+                className={`rounded-md border px-3 py-1 font-cond text-lg ${on ? "border-tinta bg-tinta text-parede" : "border-linha bg-white"}`}
+              >
+                {c}
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-1">
+        <legend className="mb-1 font-cond text-base text-grafite">Preço (R$)</legend>
+        <div className="flex items-center gap-2 font-cond text-lg">
+          <input aria-label="Preço mínimo" inputMode="numeric" placeholder="de" value={f.de ?? ""} onChange={(e) => set({ de: digits(e.target.value) })} className={`${field} w-24`} />
+          <span aria-hidden>–</span>
+          <input aria-label="Preço máximo" inputMode="numeric" placeholder="até" value={f.ate ?? ""} onChange={(e) => set({ ate: digits(e.target.value) })} className={`${field} w-24`} />
+        </div>
+      </fieldset>
+
+      <label className="flex flex-col gap-1">
+        <span className="font-cond text-base text-grafite">Ordenar</span>
+        <select value={f.ordem} onChange={(e) => set({ ordem: e.target.value as Filters["ordem"] })} className={field}>
+          {SORTS.map((s) => (
+            <option key={s.value} value={s.value}>{s.label}</option>
+          ))}
+        </select>
+      </label>
+    </>
+  );
+}

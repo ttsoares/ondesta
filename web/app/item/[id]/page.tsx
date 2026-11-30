@@ -20,7 +20,7 @@ export default async function ItemPage({ params }: PageProps<"/item/[id]">) {
         <p className="text-3xl font-semibold">{brl.format(item.price)}</p>
         <h1 className="mt-2 text-xl">{item.description}</h1>
         <p className="mt-4 text-zinc-700">
-          Casa: <Link href={`/casa/${house.id}`} className="underline">{house.name}</Link>
+          Casa: <Link href={`/?casa=${house.id}`} className="underline">{house.name}</Link>
         </p>
       </div>
     </article>

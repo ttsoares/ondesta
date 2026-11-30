@@ -1,29 +1,27 @@
-import Link from "next/link";
-import { loadHouses, photoUrl } from "@/lib/catalog";
+import { Suspense } from "react";
+import { Gallery } from "@/components/Gallery";
+import { loadAllItems, loadHouses, photoUrl } from "@/lib/catalog";
+import { idTime } from "@/lib/gallery";
 
-// Req 7.2: houses with name, description, item count and one photo
-export default async function Home() {
-  const houses = await loadHouses();
+// The gallery (Req 10, 11). Reading searchParams makes the page render per request, so the first HTML already
+// holds the filtered photos; the catalog fetches stay cached for 5 minutes (Req 7.9).
+// shortcut: the whole catalog goes to the page and is filtered on the client; filter on the server past ~2000 items
+export default async function Home({ searchParams }: PageProps<"/">) {
+  await searchParams;
+  const [houses, all] = await Promise.all([loadHouses(), loadAllItems()]);
+  const items = all.map(({ item, house }) => ({
+    id: item.id,
+    description: item.description,
+    price: item.price,
+    photo: photoUrl(item.photos[0]),
+    category: item.category ?? "Outros", // catalogs published before v1.1 have no category
+    houseId: house.id,
+    houseName: house.name,
+    ts: idTime(item.id),
+  }));
   return (
-    <>
-      <h1 className="mb-4 text-2xl font-semibold">Casas</h1>
-      {houses.length === 0 ? (
-        <p className="text-zinc-600">Nenhum item publicado ainda.</p>
-      ) : (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {houses.map((h) => (
-            <li key={h.id}>
-              <Link href={`/casa/${h.id}`} className="group block">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={photoUrl(h.coverPhoto)} alt="" loading="lazy" className="aspect-[4/3] w-full rounded object-cover group-hover:opacity-90" />
-                <h2 className="mt-2 text-lg font-semibold">{h.name}</h2>
-                <p className="text-sm text-zinc-600">{h.itemCount === 1 ? "1 item" : `${h.itemCount} itens`}</p>
-                {h.description && <p className="line-clamp-2 text-sm text-zinc-700">{h.description}</p>}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
+    <Suspense>
+      <Gallery items={items} houses={houses.map(({ id, name }) => ({ id, name }))} />
+    </Suspense>
   );
 }

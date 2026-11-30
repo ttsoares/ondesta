@@ -1,28 +1,30 @@
 import type { Metadata } from "next";
+import { Barlow_Condensed, Libre_Caslon_Text } from "next/font/google";
 import Link from "next/link";
+import { Suspense } from "react";
+import { SearchBox } from "@/components/SearchBox";
 import "./globals.css";
+
+// self-hosted at build time by next/font: the browser never calls Google
+const caslon = Libre_Caslon_Text({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-caslon" });
+const barlow = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-barlow" });
 
 export const metadata: Metadata = {
   title: "OndEsta",
-  description: "Itens à venda nas casas",
+  description: "Itens usados à venda, casa por casa",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className="antialiased">
-      <body className="min-h-screen bg-white font-sans text-zinc-900">
-        <header className="border-b border-zinc-200">
-          <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
-            <Link href="/" className="text-xl font-semibold">OndEsta</Link>
-            {/* GET form: the query lands in the URL, so Back restores the results (Req 7.6) */}
-            <form action="/busca" role="search" className="flex min-w-0 flex-1 gap-2">
-              <label htmlFor="q" className="sr-only">Buscar itens</label>
-              <input id="q" name="q" type="search" placeholder="Buscar itens…" className="min-w-0 flex-1 rounded border border-zinc-400 px-3 py-2" />
-              <button className="rounded bg-zinc-900 px-4 py-2 text-white">Buscar</button>
-            </form>
-          </div>
+    <html lang="pt-BR" className={`${caslon.variable} ${barlow.variable} antialiased`}>
+      <body className="min-h-screen bg-parede font-serif text-tinta">
+        <header className="flex flex-wrap items-center gap-x-8 gap-y-3 px-6 pt-6 pb-4 md:px-10 md:pt-8">
+          <Link href="/" className="font-serif text-3xl font-bold tracking-tight">OndEsta</Link>
+          <Suspense>
+            <SearchBox />
+          </Suspense>
         </header>
-        <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+        <main className="px-6 pb-16 md:px-10">{children}</main>
       </body>
     </html>
   );

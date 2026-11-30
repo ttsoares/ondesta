@@ -170,10 +170,10 @@ We don't copy its look.
 
 | Name | Hex | Use |
 |---|---|---|
-| Parede | `#ECEEEC` | page background, a cool light gray (not cream) |
+| Parede | `#B8D7F9` | page background, a light blue (owner's choice 2026-11-30; was a cool gray `#ECEEEC`) |
 | Tinta | `#000000` | text |
-| Grafite | `#55595B` | secondary text, inactive controls (6.1:1 on Parede) |
-| Linha | `#C9CCCA` | hairlines, input borders |
+| Grafite | `#3F4549` | secondary text, inactive controls (6.5:1 on Parede) |
+| Linha | `#5F87B2` | hairlines; field and chip borders (3.75:1 on white, WCAG 1.4.11) |
 | Etiqueta | `#FFD60A` | the price sticker, the only color on the page; black text on it, 14.9:1 |
 
 **Type:**
@@ -219,12 +219,17 @@ On a phone the photo comes first, with text under it; swiping changes the item.
 Prices and counts sit right-aligned in their own boxes.
 
 **Principles:**
-1. **The photos are the content.** The chrome stays gray and quiet, with no card borders, shadows or radius on photos.
+1. **The photos are the content.** The chrome stays gray and quiet, with no card borders or shadows.
+   Corners are slightly rounded, at the owner's request (2026-11-30): photos 8 px; buttons, chips and fields
+   6 px; the price sticker 2 px; the phone filter sheet has rounded top corners.
 2. **The yellow price sticker is the one bold element.** Brazilian buyers know it from street markets and garage
    sales. No other accent color.
 3. **The owner's words, verbatim.** The first letter is capitalized; cards show 2 lines, the item view shows all.
 4. **Labels are sentence case** in plain Portuguese ("Ver em apresentação", "Limpar filtros").
-5. **One motion only:** a 200 ms crossfade between slides, removed under `prefers-reduced-motion`.
+5. **Motion, answering the visitor only:**
+   - a gallery photo grows 10% on hover or keyboard focus (300 ms), inside its rounded frame (owner's request);
+   - a 200 ms crossfade between slides.
+   - Under `prefers-reduced-motion` both happen without animation.
 
 **Review against generic defaults** (what was changed, and why):
 - Galleria's off-white became a **cool gray**, to avoid the generated-page cream.
@@ -238,6 +243,12 @@ Prices and counts sit right-aligned in their own boxes.
   `shortcut: column masonry reads top-to-bottom per column, not row by row; switch to a JS layout with photo
   sizes in the catalog if the order bothers visitors.`
 - **Filters, search and slideshow position live in URL search params** (`?casa=&cat=&de=&ate=&ordem=&q=`).
+  - The gallery keeps them in its own state and writes the URL after each change. Built from the URL directly,
+    a second quick change was lost, because the URL updates a moment later (found in Task 13).
+  - URLs the gallery wrote itself are ignored when they come back; Back and shared links still win.
+- **"Ver em apresentação"** sits beside the item count, not in the header, because it opens the current filtered
+  list.
+- **"Newest"** comes from the creation time inside each Mongo id, so the catalog needs no date field.
 - **The gallery page loads the whole catalog once** (server, cached 5 min) and filters on the client.
   `shortcut: whole catalog in the page; move filtering to the server past ~2000 items.`
 - **Routes:**

@@ -1,0 +1,49 @@
+import { describe, it } from "node:test";
+import assert from "node:assert/strict";
+import { activeCount, applyFilters, categoriesIn, idTime, parseFilters, toQuery, type GalleryItem } from "../lib/gallery.ts";
+
+// ObjectId-like ids: the first 8 hex digits are the creation time in seconds
+const item = (id: string, o: Partial<GalleryItem> = {}): GalleryItem => ({
+  id, description: `item ${id}`, price: 100, photo: `${id}.jpg`, category: "Outros", houseId: "h1", houseName: "Casa",
+  ts: idTime(id), ...o,
+});
+const a = item("6b000001aaaaaaaaaaaaaaaa", { price: 50, category: "Móveis", description: "Cadeira de palha" });
+const b = item("6b000002bbbbbbbbbbbbbbbb", { price: 300, category: "Arte", houseId: "h2" });
+const c = item("6b000003cccccccccccccccc", { price: 120, category: "Móveis", houseId: "h2" });
+const all = [a, b, c];
+const f = (q: string) => parseFilters(new URLSearchParams(q));
+
+describe("parseFilters / toQuery", () => {
+  it("round-trips and drops defaults and junk (Req 11.2)", () => {
+    const x = f("casa=h2&cat=Móveis,Arte&de=10&ate=abc&ordem=xyz&q=%20sofa%20");
+    assert.deepEqual(x, { casa: "h2", cats: ["Móveis", "Arte"], de: 10, ate: null, ordem: "recentes", q: "sofa" });
+    assert.equal(toQuery(x), "q=sofa&casa=h2&cat=M%C3%B3veis%2CArte&de=10");
+    assert.equal(toQuery(f("")), "");
+  });
+});
+
+describe("applyFilters", () => {
+  it("no filter: everything, newest first", () => {
+    assert.deepEqual(applyFilters(all, f("")).map((i) => i.id), [c.id, b.id, a.id]);
+  });
+  it("house, categories (any of them), price range combine (Req 11.1)", () => {
+    assert.deepEqual(applyFilters(all, f("casa=h2")).map((i) => i.id), [c.id, b.id]);
+    assert.deepEqual(applyFilters(all, f("cat=Móveis,Arte&de=100&ate=200")).map((i) => i.id), [c.id]);
+  });
+  it("sorts by price both ways", () => {
+    assert.deepEqual(applyFilters(all, f("ordem=menor")).map((i) => i.price), [50, 120, 300]);
+    assert.deepEqual(applyFilters(all, f("ordem=maior")).map((i) => i.price), [300, 120, 50]);
+  });
+  it("search uses the v1 rule (accents and case ignored)", () => {
+    assert.deepEqual(applyFilters(all, f("q=PALHA")).map((i) => i.id), [a.id]);
+  });
+});
+
+describe("activeCount / categoriesIn", () => {
+  it("counts house, each category and the price range once", () => {
+    assert.equal(activeCount(f("casa=h1&cat=A,B&de=1&ate=5&q=x&ordem=menor")), 4);
+  });
+  it("categories alphabetical, Outros last", () => {
+    assert.deepEqual(categoriesIn([item("1", { category: "Outros" }), b, a, c]), ["Arte", "Móveis", "Outros"]);
+  });
+});

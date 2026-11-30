@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+/* design.md "Website v1.1 visual design": 5 colors, 2 fonts (variables set by next/font in layout.tsx) */
+@theme inline {
+  --color-parede: #b8d7f9; /* owner's choice 2026-11-30 */
+  --color-tinta: #000000;
+  --color-grafite: #3f4549; /* 6.5:1 on parede */
+  --color-linha: #5f87b2; /* field/chip borders 3.75:1 on white (WCAG 1.4.11) */
+  --color-etiqueta: #ffd60a;
+  --font-serif: var(--font-caslon), Georgia, serif;
+  --font-cond: var(--font-barlow), "Arial Narrow", sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-tinta);
+  outline-offset: 2px;
+}

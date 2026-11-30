@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–12 done, next = task 13. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–13 done, next = task 14. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -119,11 +119,22 @@ Each task ends with its done-criteria checked. References point to `requirements
     - Owner choice "Cama e banho" on "Coçador de costas" survived the next publish; a third publish printed
       "Nada a publicar".
 
-- [ ] **13. Gallery with filters** — _R 10.1–10.2, R 11.1–11.4, R 13_
+- [x] **13. Gallery with filters** — _R 10.1–10.2, R 11.1–11.4, R 13_
   - New look (palette, fonts, sticker), masonry grid, filter bar or sheet, everything in the URL.
   - The new `/` gallery; redirects from `/casa/<id>` and `/busca`.
   - Done when: desktop and phone screenshots are approved by the owner; filters combine and survive Back; keyboard
     and contrast checks pass.
+  - Result (2026-11-30), checked with Playwright on the sample data:
+    - Filters combine. Brinquedos plus Eletrônicos gives 7 items; adding Casa da Praia gives 3; adding a price
+      range and a sort works too.
+    - Back from an item, and Back after a shared link, restore the list.
+    - Old links: `/busca` and `/casa/<id>` redirect into the gallery; an unknown house still gives 404.
+    - Keyboard: Tab reaches the chips, Enter toggles them, and the 2 px focus outline shows.
+    - Contrast: 6.1:1 for gray text, 14.9:1 on the sticker.
+    - Phone: the filter sheet works.
+    - Bug found and fixed: a quick second filter change dropped the first one (see design.md).
+    - Owner's changes, then approved: rounded corners; 10% zoom on hover; background `#B8D7F9`.
+      Gray text and borders were darkened to keep WCAG AA on the blue.
 
 - [ ] **14. Slideshow / item view** — _R 10.3–10.6_
   - Done when:
