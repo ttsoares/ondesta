@@ -35,33 +35,73 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 
 **Current data:**
 - **Real database `ondesta`:** empty (test data removed on 2026-11-30). `meta.lastPublishedAt` is null.
-- **R2 bucket `ondesta-test`:** empty (test data removed 2026-11-30). Its public URL is still on, for future tests.
+- **Sample database `ondesta_sample`:** 12 items in 3 houses (sample mode, 2026-11-30); published to `ondesta-test`.
+  The notebook app currently runs in **sample mode**.
+- **R2 bucket `ondesta-test`:** the sample catalog and photos. Its public URL
+  `https://pub-f27a9d58a2db479ca2d5dc785e7962f3.r2.dev` is read by the local website (`web/.env.local`).
 - **R2 bucket `ondesta`:** only `catalog/houses.json` = `[]`. Its public URL is `https://pub-60a3f4806409447f85b484b59b15b7e1.r2.dev`.
 - **Live website:** reads `ondesta` and shows "Nenhum item publicado ainda". `R2_BUCKET=ondesta` is set in `notebook/.env.local`.
 
-**Notebook** (in `notebook/`):
-```bash
-# mongod starts at boot (systemd, enabled)
-npm run build && npm run start       # http://192.168.12.1:3000 for the phone, http://localhost:3000 here
-npm run publish                      # needs Internet; R2_BUCKET in .env.local picks the bucket
-```
-**Sample mode (v1.1 UI work):**
-- The ~15 home items live in the `ondesta_sample` database and `~/OndEsta-sample/`, and are published only to the
-  test bucket.
-- Settings given on the command line win over `.env.local`.
-- The local website `cd web && npm run dev` (http://localhost:3001) reads the test bucket.
+**Notebook: two modes.** The notebook app and `npm run publish` run in one of two modes, picked by the command
+you type in `notebook/`. Settings typed before the command win over `notebook/.env.local`.
+
+| | **Normal mode**: the real thing (Saturdays) | **Sample mode**: testing with throwaway items |
+|---|---|---|
+| Database | `ondesta` | `ondesta_sample` |
+| Photos on the notebook | `~/OndEsta-data/photos` | `~/OndEsta-sample/photos` |
+| `npm run publish` sends to | Cloudflare bucket **`ondesta`** | Cloudflare bucket **`ondesta-test`** |
+| Who sees the published items | **everyone**, on https://ondesta.vercel.app | only the local website (http://localhost:3001) and anyone who knows the test bucket's long random address |
+| Backed up by cron | yes (`~/OndEsta-backup/`) | no |
 
 ```bash
-MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample npm run start                          # notebook app, sample data
-MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample R2_BUCKET=ondesta-test npm run publish  # → test bucket
+cd notebook
+# mongod starts at boot (systemd, enabled)
+
+# normal mode
+npm run build && npm run start        # app: http://192.168.12.1:3000 (phone), http://localhost:3000 (here)
+npm run publish                       # needs Internet
+
+# sample mode: the same two commands, with three settings in front
+MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample npm run start
+MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample R2_BUCKET=ondesta-test npm run publish
 ```
-Use the plain commands above for the real thing (Saturdays).
+
+- **Switching modes:** stop the running app (`Ctrl+C`), then start it with the other command. The phone needs
+  no change: it talks to whichever app is running.
+- **Which mode is running?** Open http://localhost:3000. The sample houses (Casa Vermelha, Casa da Praia, Casa da
+  manequim) mean sample mode.
+- **Publish must match the app:** a plain `npm run publish` sends the **real** database, even if the app runs in
+  sample mode.
+- **Hotspot:** turn it on before using the phone, with `wihotspot` (SSID `Dell`). ufw allows port 3000 only on
+  `ap0`.
+
+**Everyday workflows.** The notebook is the master copy; Cloudflare is never edited directly. Every change
+happens on http://localhost:3000, and a publish brings Cloudflare in line with it.
+
+- **Add items:** capture them with the phone. They arrive as drafts. `npm run publish` puts them on the
+  website.
+- **Correct an item** (description, price, category):
+  1. On http://localhost:3000, open the house, change the field, then click **Salvar**.
+  2. The top right shows "1 alteração pendente".
+  3. `npm run publish` prints "… 1 atualizado(s) …".
+- **Delete an item:**
+  1. On the same page, click **Excluir** and confirm.
+  2. An item that was never published is gone at once, with its photos.
+  3. A published item stays on the website until the next publish. `npm run publish` then prints
+     "… 1 removido(s); fotos: N apagada(s)": it deletes the photos from Cloudflare and the item from the notebook.
+- **After a publish:** the website shows the change within about 5 minutes.
+- **Several changes:** they pile up as "pendentes"; one publish sends them all. At the houses (no Internet), edit
+  and delete freely, then publish at home.
+- **A failed publish loses nothing:** the changes stay pending; run it again.
+- **A house's last item deleted:** the house disappears from the website, and its old link answers "not found".
+- **Photos can't be changed:** to replace one, delete the item and capture it again.
+- **Categories:** the AI picks one at publish. Choosing one in the item's **Categoria** list makes it yours, and the
+  AI never changes it.
 
 **Removing the sample data** (when it's no longer needed):
-1. On http://localhost:3000, running in sample mode, delete every sample item.
-2. Run the sample publish command above. That deletes their photos from `ondesta-test`.
+1. Start the app in sample mode and delete every sample item on http://localhost:3000.
+2. Run the sample publish command. That deletes their photos from `ondesta-test`.
 3. Run `mongosh ondesta_sample --eval 'db.dropDatabase()'` and `rm -rf ~/OndEsta-sample`.
-Turn the hotspot on first: `wihotspot` (SSID `Dell`). ufw allows port 3000 only on `ap0`.
 
 **Phone dev build** (in `phone/`; the LG K51s on USB with debugging on, `adb devices` lists it):
 ```bash
@@ -88,7 +128,10 @@ adb shell am start -a android.intent.action.VIEW \
 
 **Tests:** run `npm test` in `phone/`, `notebook/` and `web/`.
 
-**Website:** `web/` on Vercel; every push to `main` redeploys it. Its only env variable is `CATALOG_URL`.
+**Website:** `web/` on Vercel; every push to `main` redeploys it.
+- Vercel variables: `CATALOG_URL`, `OPENROUTER_API_KEY`, `OPENROUTER_MODEL`.
+- Vercel reads only its dashboard, never `.env.local`, and a changed variable needs a redeploy.
+- Local: `cd web && npm run dev` gives http://localhost:3001, reading `web/.env.local` (test bucket).
 
 ## Facts checked on the notebook
 
