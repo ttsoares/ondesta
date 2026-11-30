@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–7 done. Next = task 8. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–8 done. Next = task 9. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -49,7 +49,7 @@ Each task ends with its done-criteria checked. References point to `requirements
   - Deploy to Vercel Hobby with `CATALOG_URL`.
   - Done when: published items are visible on the Vercel URL; `sofa` finds `Sofá`.
 
-- [ ] **8. Backup** — _R 8_
+- [x] **8. Backup** — _R 8_
   - Cron line installed on the notebook; restore steps in `notebook/README.md`.
   - Done when: a restore into a scratch DB gives the same item count.
 

@@ -1,36 +1,52 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# OndEsta — notebook app
 
-## Getting Started
-
-First, run the development server:
+Next.js + MongoDB on the notebook. The phone sends items here over the notebook's hotspot; `npm run publish`
+sends them to Cloudflare R2 for the website. Data: MongoDB database `ondesta` + photos in `~/OndEsta-data/photos/`.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run start      # (after npm run build) serves http://192.168.12.1:3000 to the phone
+npm run dev        # same, with hot reload
+npm run publish    # pending changes → R2 (needs .env.local, see the root README)
+npm test           # unit tests
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Backup
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Every night at 02:00 cron saves the database and the photos into `~/OndEsta-backup/<YYYY-MM-DD>/`
+(installed with `crontab -e`):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+0 2 * * * { /usr/bin/mongodump --quiet --db ondesta --out $HOME/OndEsta-backup/$(date +\%F) && /usr/bin/rsync -a $HOME/OndEsta-data/photos/ $HOME/OndEsta-backup/$(date +\%F)/photos/; } >> $HOME/OndEsta-backup/backup.log 2>&1
+```
 
-## Learn More
+- If the notebook is off or asleep at 02:00, that night is skipped.
+- `backup.log` stays empty while everything works. Any error ends up there.
+- Old folders are never deleted. Remove them by hand when the disk fills.
+- To make one right now, run the same commands with `%` instead of `\%`.
 
-To learn more about Next.js, take a look at the following resources:
+## Restore
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Stop the app first (`Ctrl+C` on `npm run start`). Then, with `B` set to the backup folder you want:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+B=~/OndEsta-backup/2026-11-29
 
-## Deploy on Vercel
+# 1. optional: check it first in a scratch database
+mongorestore --quiet --drop --nsFrom 'ondesta.*' --nsTo 'ondesta_restore.*' $B
+mongosh --quiet ondesta_restore --eval 'db.items.countDocuments()'   # item count to expect
+mongosh --quiet ondesta_restore --eval 'db.dropDatabase()'
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+# 2. the real restore: replaces the houses, items and meta collections in "ondesta"
+mongorestore --quiet --drop --nsInclude 'ondesta.*' $B
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+# 3. photos: put back the photo files from the backup (files added after the backup stay)
+rsync -a $B/photos/ ~/OndEsta-data/photos/
+```
+
+```bash
+# 4. make the website match the restored data (else items published after the backup stay online)
+mongosh --quiet ondesta --eval 'db.meta.updateOne({_id: "publish"}, {$set: {lastPublishedAt: null}})'
+npm run publish     # rewrites the whole catalog on R2
+```
+
+Photos of items lost in the restore stay on R2. Nothing links to them, so they cost only storage.

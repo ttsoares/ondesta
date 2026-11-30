@@ -171,9 +171,9 @@ The pure function `planPublish(items, houses, lastPublishedAt)` (what to upload,
 
 Cron on the notebook (pattern from WhereIsIt `BACKUP_RESTORE.txt`):
 ```
-0 2 * * * mongodump --db ondesta --out ~/OndEsta-backup/$(date +\%F) && rsync -a ~/OndEsta-data/photos/ ~/OndEsta-backup/$(date +\%F)/photos/
+0 2 * * * { /usr/bin/mongodump --quiet --db ondesta --out $HOME/OndEsta-backup/$(date +\%F) && /usr/bin/rsync -a $HOME/OndEsta-data/photos/ $HOME/OndEsta-backup/$(date +\%F)/photos/; } >> $HOME/OndEsta-backup/backup.log 2>&1
 ```
-Restore: `mongorestore --drop --db ondesta <dir>/ondesta` and copy the photos back. The notebook only runs when it is
+Restore: `mongorestore --drop --nsInclude 'ondesta.*' <dir>`, copy the photos back, reset `meta.lastPublishedAt` and publish (steps in `notebook/README.md`). The notebook only runs when it is
 switched on; the cron simply skips days it is off.
 
 ## Testing strategy

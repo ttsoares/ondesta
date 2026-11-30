@@ -18,7 +18,8 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Task 6 done: `npm run publish` (in `notebook/`) syncs to Cloudflare R2.
 - Task 7 done: website live at https://ondesta.vercel.app/ (Vercel, imported from GitHub, root `web/`; redeploys on push).
   `CATALOG_URL` = public r2.dev URL of `ondesta-test` for now; switch to the `ondesta` bucket's URL in task 10.
-- **Next: task 8** in `specs/tasks.md` — backup.
+- Task 8 done: nightly backup at 02:00 into `~/OndEsta-backup/<date>/` (cron); restore steps in `notebook/README.md`.
+- **Next: task 9** in `specs/tasks.md` — standalone release APK.
 
 ## Facts checked on the notebook
 
