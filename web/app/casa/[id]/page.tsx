@@ -4,7 +4,7 @@ import { loadHouse } from "@/lib/catalog";
 
 export default async function HousePage({ params }: PageProps<"/casa/[id]">) {
   const file = await loadHouse((await params).id);
-  if (!file) notFound();
+  if (!file || file.items.length === 0) notFound(); // a house whose items were all removed is published with items: []
   return (
     <>
       <h1 className="text-2xl font-semibold">{file.house.name}</h1>

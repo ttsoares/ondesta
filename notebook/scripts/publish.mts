@@ -65,7 +65,7 @@ async function main() {
   }
 
   // 3. whole catalog, houses.json last (it is the entry point the website reads first)
-  // shortcut: house-<id>.json of a house that lost all its items stays on R2 unreferenced; delete it if houses become deletable
+  // shortcut: a house deleted from the DB (no button for it) keeps its last house-<id>.json; publish it with items: [] first if houses become deletable
   for (const f of plan.houseFiles) await putJson(`catalog/house-${f.house.id}.json`, f);
   await putJson("catalog/houses.json", plan.houses);
 

@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–9 done. Next = task 10. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. Next: first real capture in the houses (Saturdays). Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -62,7 +62,7 @@ Each task ends with its done-criteria checked. References point to `requirements
   - Result (2026-11-30): 68 MB APK (all 4 CPU types), installed over the debug app with its settings kept.
     With the cable unplugged, it saved "bolas de gude" with its photo to the notebook.
 
-- [ ] **10. End-to-end check (v1 acceptance)**
+- [x] **10. End-to-end check (v1 acceptance)**
   0. Switch from the test bucket to the real one:
      - In the Cloudflare dashboard, enable the public r2.dev URL on bucket `ondesta`.
      - Set `R2_BUCKET=ondesta` in `notebook/.env.local`.
@@ -73,3 +73,13 @@ Each task ends with its done-criteria checked. References point to `requirements
   3. `npm run publish` on the notebook with Internet → counts printed.
   4. Website shows 2 items, with the edited price; search finds an item with and without accents.
   5. R2 has no photo of the deleted item. A second `npm run publish` prints "Nada a publicar".
+  - Result (2026-11-30): run with test items, on the real pipeline: bucket `ondesta`, Vercel `CATALOG_URL`
+    set to its r2.dev URL, release APK.
+    - All 5 steps passed. The site showed the items 21 s after publish.
+    - Search: `magneticas` and `MAGNÉTICAS` both find "Orgonites magnéticas".
+    - Cleanup: removing the published items and publishing again deleted their 4 photos from R2, and the site was
+      empty after 283 s.
+    - Bug found and fixed: a house whose last item was removed kept its `house-<id>.json`, so `/casa/<id>` still
+      showed the deleted items. Deleting the file is not enough, because Next caches only 200 responses and keeps
+      the old one. Publish now rewrites it with `items: []`, and the website answers 404 for such a house.
+    - The notebook database was emptied afterwards. The site shows "Nenhum item publicado ainda".

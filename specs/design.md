@@ -133,6 +133,9 @@ Steps (stop on first error, mask credentials in messages as WhereIsIt `scripts/p
 2. Upload photos of `draft` items (skip a key that already exists, so a re-run after a failure is cheap).
 3. Rebuild **all** catalog files from MongoDB (≤10 houses, small) using items with status `draft` or `published`;
    upload each house file, then `houses.json` last. `Cache-Control: max-age=60`.
+   A house with no visible item still gets its file, with `items: []`; the website answers 404 for it.
+   Deleting the file would not work: Next caches only 200 responses and would keep serving the old copy,
+   with the deleted items (bug found in task 10).
 4. One `bulkWrite`: `draft` → `published`; set `publishedAt` to the `updatedAt` **read in step 1** for every
    included item (an edit made while publishing stays pending); set `meta.lastPublishedAt` to the step-1 start time.
 5. Delete R2 photos of `removed` items, then delete those items and their local photo files.

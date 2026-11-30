@@ -17,19 +17,21 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Task 5 done: notebook review (items per house, edit, delete with confirmation, pending counter).
 - Task 6 done: `npm run publish` (in `notebook/`) syncs to Cloudflare R2.
 - Task 7 done: website live at https://ondesta.vercel.app/ (Vercel, imported from GitHub, root `web/`; redeploys on push).
-  `CATALOG_URL` = public r2.dev URL of `ondesta-test` for now; switch to the `ondesta` bucket's URL in task 10.
+  `CATALOG_URL` = public r2.dev URL of the real `ondesta` bucket (switched on 2026-11-30).
 - Task 8 done: daily backup into `~/OndEsta-backup/<date>/`. `notebook/scripts/mongo-backup.sh` runs from cron every 15 min, works once a day,
   skips unchanged data and deletes backups older than 30 days. Restore steps are in `notebook/README.md`.
 - Task 9 done: standalone release APK on the phone (no Metro, no cable needed).
-- **Next: task 10** in `specs/tasks.md`: end-to-end check, starting with the switch to the real `ondesta` bucket.
+- Task 10 done (2026-11-30): end-to-end check passed with test items on the real bucket `ondesta`. **v1 is accepted.**
+- **Next:** first real capture in the houses (Saturdays). On `http://localhost:3000`, create the real houses;
+  on the phone, capture the items; back home with Internet, run `npm run publish`.
 
 ## Resume here
 
 **Current data:**
-- **Real database `ondesta`:** house "Casa Teste" with two draft items, "bobina vortex" (R$ 200) and "bolas de gude" (R$ 20), never published.
-- **R2 bucket `ondesta-test`:** a one-item test catalog ("Sofá de couro, 3 lugares"), plus a few unreferenced test photos.
-- **R2 bucket `ondesta`:** empty.
-- **Live website:** reads `ondesta-test`, so it shows only the Sofá.
+- **Real database `ondesta`:** empty (test data removed on 2026-11-30). `meta.lastPublishedAt` is null.
+- **R2 bucket `ondesta-test`:** empty (test data removed 2026-11-30). Its public URL is still on, for future tests.
+- **R2 bucket `ondesta`:** only `catalog/houses.json` = `[]`. Its public URL is `https://pub-60a3f4806409447f85b484b59b15b7e1.r2.dev`.
+- **Live website:** reads `ondesta` and shows "Nenhum item publicado ainda". `R2_BUCKET=ondesta` is set in `notebook/.env.local`.
 
 **Notebook** (in `notebook/`):
 ```bash
@@ -83,12 +85,15 @@ adb shell am start -a android.intent.action.VIEW \
 4. Notebook secrets live in `notebook/.env.local` (git-ignored): `PHONE_TOKEN` (typed into the phone app settings);
    `R2_*` (account, key id, secret, bucket) for `npm run publish`.
 5. ✅ Cloudflare R2 (2026-11-29): buckets `ondesta-test` (tests) and `ondesta` (real), account API token
-   `ondesta-publish` (Object Read & Write, only those two buckets, no expiry). `R2_BUCKET` in `.env.local` is
-   `ondesta-test` until the first real publish. Public r2.dev URL enabled on `ondesta-test` only (`https://pub-f27a9d58a2db479ca2d5dc785e7962f3.r2.dev`);
-   r2.dev is rate-limited, a custom domain is advised before real traffic.
+   `ondesta-publish` (Object Read & Write, only those two buckets, no expiry). `R2_BUCKET=ondesta` in `.env.local` since 2026-11-30.
+   Public r2.dev URLs: `ondesta` = `https://pub-60a3f4806409447f85b484b59b15b7e1.r2.dev` (the website reads it);
+   `ondesta-test` = `https://pub-f27a9d58a2db479ca2d5dc785e7962f3.r2.dev`. r2.dev is rate-limited, so a custom domain is advised before real traffic.
 
 ## Open points
 
 - Specs are in English; app UI is pt-BR. Confirm whether specs should be translated.
 - Before v2 sales: Vercel Hobby forbids commercial use → choose a commerce-allowed host.
+- r2.dev URLs are rate-limited. That's fine while only one or two people browse the site.
+  Before the marketing campaign: register a `.com.br` domain and connect it to the `ondesta` bucket
+  (R2 → bucket → Settings → Custom Domains). Then set Vercel's `CATALOG_URL` to it and turn off the r2.dev URL.
 - Fallback if task 0 fails: phone records audio, notebook transcribes with whisper.cpp.

@@ -23,7 +23,9 @@ export type HouseFile = {
 export type Plan = {
   pending: boolean;
   uploadPhotos: string[]; // photos of draft items (new on the website)
-  houseFiles: HouseFile[]; // catalog/house-<id>.json, only houses with ≥1 visible item (Req 6.7)
+  // catalog/house-<id>.json for every house; items: [] once a house has none, so the website stops showing it.
+  // (Deleting the file would not work: Next caches only 200 responses and would keep serving the old one.)
+  houseFiles: HouseFile[];
   houses: CatalogHouse[]; // catalog/houses.json
   markPublished: { id: string; updatedAt: Date }[]; // publishedAt := the updatedAt read now
   purge: { id: string; photos: string[] }[]; // removed items: R2 photos, local photos, DB doc
@@ -44,9 +46,9 @@ export function planPublish(items: PlanItem[], houses: PlanHouse[], lastPublishe
   const catalog: CatalogHouse[] = [];
   for (const h of [...houses].sort((a, b) => a.name.localeCompare(b.name, "pt"))) {
     const own = visible.filter((i) => i.houseId === h.id);
-    if (own.length === 0) continue;
     const house = { id: h.id, name: h.name, description: h.description };
     houseFiles.push({ house, items: own.map(({ id, description, price, photos }) => ({ id, description, price, photos })) });
+    if (own.length === 0) continue; // Req 6.7: only houses with items are listed
     catalog.push({ ...house, itemCount: own.length, coverPhoto: own[0].photos[0] });
   }
 

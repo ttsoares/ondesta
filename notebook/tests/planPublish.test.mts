@@ -42,11 +42,18 @@ describe("planPublish", () => {
     assert.equal(p.counts.photosDeleted, 2);
   });
 
+  it("house whose last item is removed: its file is rewritten with no items, so /casa/<id> stops showing them", () => {
+    const r = published("r", "h1", { status: "removed", updatedAt: t(8) });
+    const p = planPublish([r, item("a", "h2")], [house("h1", "Vendida"), house("h2", "Casa")], t(5));
+    assert.deepEqual(p.houseFiles.find((f) => f.house.id === "h1")?.items, []);
+    assert.deepEqual(p.houses.map((h) => h.id), ["h2"]);
+  });
+
   it("only houses with visible items appear; sorted by name in Portuguese order (Req 6.7)", () => {
     const houses = [house("h1", "Sítio"), house("h2", "Casa vazia"), house("h3", "Árvore")];
     const p = planPublish([item("a", "h1"), item("b", "h3")], houses, null);
     assert.deepEqual(p.houses.map((h) => h.name), ["Árvore", "Sítio"]);
-    assert.deepEqual(p.houseFiles.map((f) => f.house.id), ["h3", "h1"]);
+    assert.deepEqual(p.houseFiles.map((f) => [f.house.id, f.items.length]), [["h3", 1], ["h2", 0], ["h1", 1]]);
   });
 
   it("house file lists items newest first; cover is the newest item's first photo", () => {
