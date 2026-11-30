@@ -12,7 +12,8 @@ async function ask(items: { id: string; description: string }[]): Promise<Record
     const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Title": "OndEsta" },
-      body: JSON.stringify({ model, temperature: 0, messages: [{ role: "user", content: buildPrompt(items) }] }),
+      // reasoning off: "thinking" models (qwen3.7-flash, nemotron) are much slower and can end with empty content
+      body: JSON.stringify({ model, temperature: 0, reasoning: { enabled: false }, messages: [{ role: "user", content: buildPrompt(items) }] }),
       signal: AbortSignal.timeout(60_000), // free models can be slow
     });
     if (!res.ok) {

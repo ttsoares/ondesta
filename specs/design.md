@@ -286,8 +286,10 @@ Prices and counts sit right-aligned in their own boxes.
     such items are retried on every publish;
   - an AI answer of "Outros" is final (`categoryBy: "ai"`);
   - new categories alone are enough to make a publish rewrite the catalog.
-- **Model:** `nvidia/nemotron-3.5-super-vl:free`, chosen 2026-11-30. It classified the 13 sample items sensibly
-  in 48 s, while `google/gemma-4-31b-it:free` answered 429 (rate-limited).
+- **Model:** first `nvidia/nemotron-3.5-super-vl:free`: it classified the 13 sample items sensibly in 48 s, while
+  `google/gemma-4-31b-it:free` answered 429. The owner then switched to `qwen/qwen3.7-flash`.
+  - The call sends `reasoning: { enabled: false }`, as the search route does. With it, a full sample publish with
+    12 classifications takes about 7 s.
 - **Notebook edit form:** a category select.
   - Picking a category sets `categoryBy: "owner"`.
   - The first option, "<categoria> (IA)", leaves the category to the AI. Choosing it after an owner choice hands the
