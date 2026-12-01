@@ -7,7 +7,7 @@ import path from "node:path";
 import { DeleteObjectsCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ObjectId, type AnyBulkWriteOperation } from "mongodb";
 import { FALLBACK, needsCategory } from "./categories.ts";
-import { brightened } from "./brighten.ts";
+import { brightened, thumbKey, thumbnail } from "./brighten.ts";
 import { classify } from "./classify.ts";
 import { DB_NAME, getDb } from "./mongodb.ts";
 import { PHOTOS_DIR } from "./photos.ts";
@@ -93,14 +93,20 @@ export async function publish(): Promise<string> {
   const putJson = (Key: string, data: unknown) =>
     s3.send(new PutObjectCommand({ Bucket, Key, Body: JSON.stringify(data), ContentType: "application/json; charset=utf-8", CacheControl: "public, max-age=60" }));
 
-  // 2. photos of new items (a key already there is skipped, so a re-run after a failure is cheap)
+  // 2. photos of new items, each with its small copy (a key already there is skipped, so a re-run after a failure
+  //    is cheap and fills in a missing copy)
   let uploaded = 0;
+  const immutable = "public, max-age=31536000, immutable";
   for (const f of plan.uploadPhotos) {
     const Key = `photos/${f}`;
-    if (await exists(Key)) continue;
+    const [hasPhoto, hasThumb] = await Promise.all([exists(Key), exists(thumbKey(f))]);
+    if (hasPhoto && hasThumb) continue;
     const Body = await brightened(await readFile(path.join(PHOTOS_DIR, f)));
-    await s3.send(new PutObjectCommand({ Bucket, Key, Body, ContentType: "image/jpeg", CacheControl: "public, max-age=31536000, immutable" }));
-    uploaded++;
+    if (!hasPhoto) {
+      await s3.send(new PutObjectCommand({ Bucket, Key, Body, ContentType: "image/jpeg", CacheControl: immutable }));
+      uploaded++;
+    }
+    if (!hasThumb) await s3.send(new PutObjectCommand({ Bucket, Key: thumbKey(f), Body: await thumbnail(Body), ContentType: "image/webp", CacheControl: immutable }));
   }
 
   // 3. whole catalog, houses.json last (it is the entry point the website reads first)
@@ -119,8 +125,8 @@ export async function publish(): Promise<string> {
   await metaCol.updateOne({ _id: "publish" }, { $set: { lastPublishedAt: started } }, { upsert: true });
 
   // 5. removed items: R2 photos, then DB docs, then local files
-  const Objects = plan.purge.flatMap((p) => p.photos.map((f) => ({ Key: `photos/${f}` })));
-  // shortcut: one DeleteObjects call takes ≤1000 keys; batch it if a single publish ever removes more photos
+  const Objects = plan.purge.flatMap((p) => p.photos.flatMap((f) => [{ Key: `photos/${f}` }, { Key: thumbKey(f) }]));
+  // shortcut: one DeleteObjects call takes ≤1000 keys (500 photos with their copies); batch it if a publish ever removes more
   if (Objects.length) {
     const res = await s3.send(new DeleteObjectsCommand({ Bucket, Delete: { Objects, Quiet: true } }));
     if (res.Errors?.length) throw new Error(`R2 não apagou ${res.Errors.length} foto(s): ${res.Errors[0].Message}`);

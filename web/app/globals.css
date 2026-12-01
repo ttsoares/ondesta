@@ -28,4 +28,5 @@
 .hero-blur > body > main,
 .hero-blur > body > footer {
   filter: blur(var(--hero-blur));
+  transition: filter 200ms ease-out; /* smooths the 3 blur steps set by Hero.tsx */
 }

@@ -18,7 +18,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
   const item = items.find((i) => i.id === id)!; // the page returns 404 before we get here
   const nav = useMemo(() => neighbors(applyFilters(items, parseFilters(new URLSearchParams(query))), id), [items, query, id]);
   const [photo, setPhoto] = useState(0);
-  const touchX = useRef<number | null>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
   // replace: moving between slides does not pile up history, so Back returns to the gallery
   const go = (to: GalleryItem | null | undefined) => to && router.replace(`/item/${to.id}${qs}`, { scroll: false });
@@ -43,13 +43,16 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-12">
         <div
-          onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+          onTouchStart={(e) => (touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY })}
+          onTouchCancel={() => (touch.current = null)}
           onTouchEnd={(e) => {
-            const start = touchX.current;
-            touchX.current = null;
-            if (start === null) return;
-            const dx = e.changedTouches[0].clientX - start;
-            if (Math.abs(dx) > 50) go(dx < 0 ? nav?.next : nav?.prev); // swipe left = next
+            const start = touch.current;
+            touch.current = null;
+            if (!start) return;
+            const dx = e.changedTouches[0].clientX - start.x;
+            const dy = e.changedTouches[0].clientY - start.y;
+            // clearly sideways only: a diagonal page scroll must not jump to another item
+            if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(dx < 0 ? nav?.next : nav?.prev); // swipe left = next
           }}
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -88,7 +91,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
                   className={`overflow-hidden rounded-md border-2 ${i === photo ? "border-tinta" : "border-transparent"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={p} alt="" className="h-20 w-16 object-cover" />
+                  <img src={item.thumbs[i]} alt="" className="h-20 w-16 object-cover" />
                 </button>
               ))}
             </div>

@@ -24,6 +24,8 @@ async function get<T>(path: string): Promise<T | null> {
 }
 
 export const photoUrl = (file: string) => `${base()}/photos/${file}`;
+// small copy made at publish (notebook/lib/brighten.ts thumbKey): gallery cards and the slideshow strip
+export const thumbUrl = (file: string) => `${base()}/thumbs/${file.replace(/\.jpg$/, ".webp")}`;
 
 export const loadHouses = async () => (await get<CatalogHouse[]>("catalog/houses.json")) ?? [];
 
@@ -47,6 +49,7 @@ export async function loadGallery(): Promise<{ items: GalleryItem[]; houses: { i
       description: item.description,
       price: item.price,
       photos: item.photos.map(photoUrl),
+      thumbs: item.photos.map(thumbUrl),
       category: item.category ?? "Outros", // catalogs published before v1.1 have no category
       houseId: house.id,
       houseName: house.name,

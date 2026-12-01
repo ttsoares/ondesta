@@ -10,7 +10,7 @@ type House = { id: string; name: string };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1); // the owner's words, verbatim otherwise
 const plural = (n: number) => (n === 1 ? "1 item" : `${n} itens`);
-const field = "min-h-11 rounded-md border border-linha bg-white px-2 py-1.5 font-cond text-lg";
+const field = "min-h-11 rounded-md border border-linha bg-white px-2 py-1.5 font-cond text-lg placeholder:text-grafite";
 
 // design.md "Website v1.1 visual design": masonry gallery + filters in the URL (Req 10.1–10.2, 11.1–11.4, 13)
 export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House[] }) {
@@ -116,13 +116,13 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
         /* md+: column width, not count — the browser fits as many 15rem columns as the window holds,
             so page zoom in → fewer, bigger photos; zoom out → more, smaller ones */
         <ul className="columns-2 gap-3 md:columns-[15rem] md:gap-5">
-          {list.map((i) => (
+          {list.map((i, n) => (
             <li key={i.id} className="mb-3 break-inside-avoid md:mb-5">
               <Link href={`/item/${i.id}${query ? `?${query}` : ""}`} className="relative block overflow-hidden rounded-lg transition-transform duration-300 hover:z-10 hover:scale-[1.07] hover:shadow-xl focus-visible:z-10 focus-visible:scale-[1.07] motion-reduce:transition-none">
                 {/* plain img: photos come straight from R2 (no Vercel image optimization, free tier).
                     width/height give the usual phone-photo shape until the real one loads */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={i.photos[0]} alt={i.description} width={1200} height={1600} loading="lazy" className="block h-auto w-full bg-white/40" />
+                <img src={i.thumbs[0]} alt={i.description} width={1200} height={1600} loading={n < 4 ? "eager" : "lazy"} className="block h-auto w-full bg-white/40" />
                 {i.photos.length > 1 && (
                   <span className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 font-cond text-base leading-tight font-semibold text-white">
                     {/* two stacked frames: "more photos inside" */}

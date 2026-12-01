@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import sharp from "sharp";
-import { brightened, curveFor } from "../lib/brighten.ts";
+import { brightened, curveFor, thumbKey, thumbnail } from "../lib/brighten.ts";
 
 // half the pixels at `a`, half at `b`, as RGB triples
 const pixels = (a: number[], b: number[], n = 1000) => Uint8Array.from({ length: n * 3 }, (_, i) => (i < n * 3 / 2 ? a : b)[i % 3]);
@@ -35,4 +35,13 @@ test("brightened(): a flat dark image comes out as a valid, brighter JPEG of the
   const out = await brightened(await grey(50));
   const m = await sharp(out).metadata();
   assert.deepEqual([m.format, m.width, m.height], ["jpeg", 8, 8]);
+});
+
+test("small copy: thumbs/<name>.webp, 600 px wide, never enlarged", async () => {
+  assert.equal(thumbKey("abc-0.jpg"), "thumbs/abc-0.webp");
+  const big = await sharp({ create: { width: 1200, height: 1600, channels: 3, background: "#888" } }).jpeg().toBuffer();
+  const m = await sharp(await thumbnail(big)).metadata();
+  assert.deepEqual([m.format, m.width, m.height], ["webp", 600, 800]);
+  const small = await sharp({ create: { width: 300, height: 400, channels: 3, background: "#888" } }).jpeg().toBuffer();
+  assert.equal((await sharp(await thumbnail(small)).metadata()).width, 300);
 });

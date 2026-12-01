@@ -4,7 +4,7 @@ import { activeCount, applyFilters, categoriesIn, idTime, neighbors, parseFilter
 
 // ObjectId-like ids: the first 8 hex digits are the creation time in seconds
 const item = (id: string, o: Partial<GalleryItem> = {}): GalleryItem => ({
-  id, description: `item ${id}`, price: 100, photos: [`${id}.jpg`], category: "Outros", houseId: "h1", houseName: "Casa",
+  id, description: `item ${id}`, price: 100, photos: [`${id}.jpg`], thumbs: [`${id}.webp`], category: "Outros", houseId: "h1", houseName: "Casa",
   ts: idTime(id), ...o,
 });
 const a = item("6b000001aaaaaaaaaaaaaaaa", { price: 50, category: "Móveis", description: "Cadeira de palha" });

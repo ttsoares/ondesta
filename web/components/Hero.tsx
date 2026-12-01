@@ -25,7 +25,7 @@ export function Hero() {
       const p = Math.min(1, Math.max(0, scrollY / innerHeight));
       el.style.setProperty("--p", String(p));
       root.classList.toggle("hero-blur", p < 1); // a filter on the gallery costs paint: only while it is blurred
-      root.style.setProperty("--hero-blur", `${(1 - p) * 6}px`);
+      root.style.setProperty("--hero-blur", `${Math.ceil((1 - p) * 3) * 2}px`); // 3 steps: a new blur radius repaints the whole gallery
     };
     const onScroll = () => (frame ||= requestAnimationFrame(update));
     update();
@@ -60,7 +60,7 @@ export function Hero() {
           />
           {/* dark veil: white words over a bright sky need it for contrast */}
           <span aria-hidden className="absolute inset-0 bg-black/40" />
-          <small className="absolute right-3 bottom-2 font-cond text-sm text-white/90">Imagem: © Google</small>
+          <small className="absolute right-3 bottom-2 rounded-sm bg-black/70 px-1.5 py-0.5 font-cond text-sm text-white">Imagem: © Google</small>
         </div>
         <p className="absolute inset-0 flex flex-col items-center justify-center text-center font-serif text-[clamp(3rem,15vw,11rem)] leading-none font-bold text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.45)]">
           <span className="block translate-x-[calc(var(--p)*var(--p)*-110vw)]">Artequário</span>

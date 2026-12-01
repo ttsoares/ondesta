@@ -32,6 +32,11 @@ export function curveFor(rgb: Uint8Array): Uint8Array[] | null {
   return [0, 1, 2].map((c) => Uint8Array.from({ length: 256 }, (_, v) => Math.round(255 * stretch(c, v) ** gamma)));
 }
 
+// Small copy for the gallery card and the slideshow strip: a card is ~170 px wide on a phone, so the 1200 px
+// photo (~200 KB) was 5-8x more than needed. 600 px covers a 2x screen; WebP at q70 is ~25-40 KB.
+export const thumbKey = (file: string) => `thumbs/${file.replace(/\.jpg$/, ".webp")}`;
+export const thumbnail = (jpeg: Buffer) => sharp(jpeg).rotate().resize({ width: 600, withoutEnlargement: true }).webp({ quality: 70 }).toBuffer();
+
 export async function brightened(jpeg: Buffer): Promise<Buffer> {
   // rotate(): bake the EXIF orientation in, because the re-encoded file has no EXIF
   const { data, info } = await sharp(jpeg).rotate().removeAlpha().raw().toBuffer({ resolveWithObject: true });

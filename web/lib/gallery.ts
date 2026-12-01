@@ -6,6 +6,7 @@ export type GalleryItem = {
   description: string;
   price: number;
   photos: string[]; // URLs; the gallery shows the first
+  thumbs: string[]; // same photos, ~600 px wide: gallery cards and the slideshow strip
   category: string;
   houseId: string;
   houseName: string;
