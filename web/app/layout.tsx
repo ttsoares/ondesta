@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Barlow_Condensed, Libre_Caslon_Text } from "next/font/google";
 import Link from "next/link";
 import { Suspense } from "react";
+import { Hero } from "@/components/Hero";
 import { SearchBox } from "@/components/SearchBox";
 import "./globals.css";
 
@@ -17,14 +18,21 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="pt-BR" className={`${caslon.variable} ${barlow.variable} antialiased`}>
-      <body className="min-h-screen bg-parede font-serif text-tinta">
+      <body className="flex min-h-screen flex-col bg-parede font-serif text-tinta">
+        <Suspense>
+          <Hero />
+        </Suspense>
         <header className="flex flex-wrap items-center gap-x-8 gap-y-3 px-6 pt-6 pb-4 md:px-10 md:pt-8">
           <Link href="/" className="inline-flex min-h-11 items-center font-serif text-3xl font-bold tracking-tight">OndEsta</Link>
           <Suspense>
             <SearchBox />
           </Suspense>
         </header>
-        <main className="px-6 pb-16 md:px-10">{children}</main>
+        <main className="flex-1 px-6 pb-16 md:px-10">{children}</main>
+        {/* the slideshow's fixed bottom bar would cover the footer: leave room for it */}
+        <footer className="border-t border-linha px-6 py-6 font-cond text-lg text-grafite md:px-10 [main:has(nav.fixed)~&]:pb-24">
+          <address className="not-italic">R. Kraemer-Eck, 2720 - Picada São Jacob, <span className="whitespace-nowrap">Sapiranga - RS, 93815-016</span></address>
+        </footer>
       </body>
     </html>
   );

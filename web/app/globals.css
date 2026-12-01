@@ -22,3 +22,10 @@
     opacity: 0;
   }
 }
+
+/* components/Hero.tsx: the gallery comes into focus while the hero fades */
+.hero-blur > body > header,
+.hero-blur > body > main,
+.hero-blur > body > footer {
+  filter: blur(var(--hero-blur));
+}

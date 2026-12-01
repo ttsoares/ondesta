@@ -36,7 +36,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
 
   const n = item.photos.length;
   return (
-    <article className={nav && nav.total > 1 ? "pb-28" : ""}>
+    <article>
       <p className="mb-5 flex justify-end font-cond text-lg">
         <Link href={`/${qs}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Fechar apresentação</Link>
       </p>
