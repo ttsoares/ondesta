@@ -10,7 +10,7 @@ type House = { id: string; name: string };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1); // the owner's words, verbatim otherwise
 const plural = (n: number) => (n === 1 ? "1 item" : `${n} itens`);
-const field = "rounded-md border border-linha bg-white px-2 py-1.5 font-cond text-lg";
+const field = "min-h-11 rounded-md border border-linha bg-white px-2 py-1.5 font-cond text-lg";
 
 // design.md "Website v1.1 visual design": masonry gallery + filters in the URL (Req 10.1–10.2, 11.1–11.4, 13)
 export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House[] }) {
@@ -77,7 +77,7 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
         <button
           type="button"
           onClick={() => sheet.current?.showModal()}
-          className="rounded-md border border-tinta px-3 py-1 font-semibold md:hidden"
+          className="min-h-11 rounded-md border border-tinta px-3 py-1 font-semibold md:hidden"
         >
           Filtros{active ? ` (${active})` : ""}
         </button>
@@ -93,13 +93,13 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
                   : <>Nenhum item encontrado para “{f.q}”.</>}
         </p>
         {active > 0 && (
-          <button type="button" onClick={clear} className="underline underline-offset-4">Limpar filtros</button>
+          <button type="button" onClick={clear} className="min-h-11 underline underline-offset-4">Limpar filtros</button>
         )}
         {f.q && (
-          <button type="button" onClick={() => set({ q: "" })} className="underline underline-offset-4">Limpar busca</button>
+          <button type="button" onClick={() => set({ q: "" })} className="min-h-11 underline underline-offset-4">Limpar busca</button>
         )}
         {list.length > 0 && !needAI && (
-          <Link href={`/item/${list[0].id}${query ? `?${query}` : ""}`} className="ml-auto font-semibold underline underline-offset-4">
+          <Link href={`/item/${list[0].id}${query ? `?${query}` : ""}`} className="inline-flex min-h-11 items-center ml-auto font-semibold underline underline-offset-4">
             Ver em apresentação
           </Link>
         )}
@@ -108,7 +108,7 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
       {needAI && !aiDone ? null : list.length === 0 ? (
         <div className="mt-10 font-cond text-xl">
           <p>{f.q ? "Nenhum item encontrado." : "Nenhum item com esses filtros."}</p>
-          <button type="button" onClick={() => router.replace("/", { scroll: false })} className="mt-3 rounded-md bg-tinta px-4 py-2 font-semibold text-parede">
+          <button type="button" onClick={() => router.replace("/", { scroll: false })} className="mt-3 min-h-11 rounded-md bg-tinta px-4 py-2 font-semibold text-parede">
             Ver todos os itens
           </button>
         </div>
@@ -176,7 +176,7 @@ function Controls({ f, houses, cats, set }: { f: Filters; houses: House[]; cats:
                 type="button"
                 aria-pressed={on}
                 onClick={() => set({ cats: on ? f.cats.filter((x) => x !== c) : [...f.cats, c] })}
-                className={`rounded-md border px-3 py-1 font-cond text-lg ${on ? "border-tinta bg-tinta text-parede" : "border-linha bg-white"}`}
+                className={`min-h-11 rounded-md border px-3 py-1 font-cond text-lg ${on ? "border-tinta bg-tinta text-parede" : "border-linha bg-white"}`}
               >
                 {c}
               </button>

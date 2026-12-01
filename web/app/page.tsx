@@ -9,8 +9,11 @@ export default async function Home({ searchParams }: PageProps<"/">) {
   await searchParams;
   const { items, houses } = await loadGallery();
   return (
-    <Suspense>
-      <Gallery items={items} houses={houses} />
-    </Suspense>
+    <>
+      <h1 className="sr-only">Itens à venda</h1>
+      <Suspense>
+        <Gallery items={items} houses={houses} />
+      </Suspense>
+    </>
   );
 }

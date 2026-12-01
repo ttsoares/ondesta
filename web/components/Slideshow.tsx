@@ -38,7 +38,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
   return (
     <article className={nav && nav.total > 1 ? "pb-28" : ""}>
       <p className="mb-5 flex justify-end font-cond text-lg">
-        <Link href={`/${qs}`} className="underline underline-offset-4">Fechar apresentação</Link>
+        <Link href={`/${qs}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Fechar apresentação</Link>
       </p>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-12">
@@ -59,8 +59,25 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
             alt={n > 1 ? `Foto ${photo + 1} de ${n}: ${item.description}` : item.description}
             className="mx-auto block h-auto max-h-[75vh] w-auto max-w-full animate-[fade_200ms_ease-out] rounded-lg motion-reduce:animate-none"
           />
+        </div>
+
+        <div>
+          <h1 className="text-2xl leading-snug md:text-4xl md:leading-tight">{cap(item.description)}</h1>
+          <p className="mt-6 inline-block -rotate-2 rounded-sm bg-etiqueta px-3 pt-1 font-cond text-3xl font-bold md:text-4xl">
+            {brl.format(item.price)}
+          </p>
+          <dl className="mt-8 grid grid-cols-[auto_1fr] items-center gap-x-5 font-cond text-xl">
+            <dt className="text-grafite">Casa</dt>
+            <dd>
+              <Link href={`/?casa=${item.houseId}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{item.houseName}</Link>
+            </dd>
+            <dt className="text-grafite">Categoria</dt>
+            <dd>
+              <Link href={`/?cat=${encodeURIComponent(item.category)}`} className="inline-flex min-h-11 items-center underline underline-offset-4">{item.category}</Link>
+            </dd>
+          </dl>
           {n > 1 && (
-            <div className="mt-3 flex gap-3">
+            <div className="mt-8 flex flex-wrap gap-3">
               {item.photos.map((p, i) => (
                 <button
                   key={p}
@@ -76,23 +93,6 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
               ))}
             </div>
           )}
-        </div>
-
-        <div>
-          <h1 className="text-2xl leading-snug md:text-4xl md:leading-tight">{cap(item.description)}</h1>
-          <p className="mt-6 inline-block -rotate-2 rounded-sm bg-etiqueta px-3 pt-1 font-cond text-3xl font-bold md:text-4xl">
-            {brl.format(item.price)}
-          </p>
-          <dl className="mt-8 grid grid-cols-[auto_1fr] gap-x-5 gap-y-2 font-cond text-xl">
-            <dt className="text-grafite">Casa</dt>
-            <dd>
-              <Link href={`/?casa=${item.houseId}`} className="underline underline-offset-4">{item.houseName}</Link>
-            </dd>
-            <dt className="text-grafite">Categoria</dt>
-            <dd>
-              <Link href={`/?cat=${encodeURIComponent(item.category)}`} className="underline underline-offset-4">{item.category}</Link>
-            </dd>
-          </dl>
         </div>
       </div>
 
