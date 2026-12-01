@@ -113,14 +113,16 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
           </button>
         </div>
       ) : (
-        <ul className="columns-2 gap-3 md:columns-3 md:gap-5 xl:columns-4">
+        /* md+: column width, not count — the browser fits as many 15rem columns as the window holds,
+            so page zoom in → fewer, bigger photos; zoom out → more, smaller ones */
+        <ul className="columns-2 gap-3 md:columns-[15rem] md:gap-5">
           {list.map((i) => (
             <li key={i.id} className="mb-3 break-inside-avoid md:mb-5">
-              <Link href={`/item/${i.id}${query ? `?${query}` : ""}`} className="group relative block overflow-hidden rounded-lg">
+              <Link href={`/item/${i.id}${query ? `?${query}` : ""}`} className="relative block overflow-hidden rounded-lg transition-transform duration-300 hover:z-10 hover:scale-[1.07] hover:shadow-xl focus-visible:z-10 focus-visible:scale-[1.07] motion-reduce:transition-none">
                 {/* plain img: photos come straight from R2 (no Vercel image optimization, free tier).
                     width/height give the usual phone-photo shape until the real one loads */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={i.photos[0]} alt={i.description} width={1200} height={1600} loading="lazy" className="block h-auto w-full bg-white/40 transition-transform duration-300 group-hover:scale-110 group-focus-visible:scale-110 motion-reduce:transition-none" />
+                <img src={i.photos[0]} alt={i.description} width={1200} height={1600} loading="lazy" className="block h-auto w-full bg-white/40" />
                 <span className="absolute top-2 right-2 -rotate-3 rounded-sm bg-etiqueta px-2 pt-0.5 font-cond text-lg leading-tight font-bold md:text-xl">
                   {brl.format(i.price)}
                 </span>

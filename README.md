@@ -27,7 +27,7 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
   - AI categories at publish;
   - AI model `qwen/qwen3.7-flash` (`OPENROUTER_*` in `notebook/.env.local`, `web/.env.local` and on Vercel);
   - sample data kept in sample mode (see below).
-- **Before Saturday:** restart the notebook app in **normal** mode. Right now it runs in sample mode.
+- **Before Saturday:** start the notebook app in **normal** mode. Nothing is running now.
 - **Next:** first real capture in the houses (Saturdays). On `http://localhost:3000`, create the real houses;
   on the phone, capture the items; back home with Internet, run `npm run publish`.
 
@@ -36,7 +36,6 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 **Current data:**
 - **Real database `ondesta`:** empty (test data removed on 2026-11-30). `meta.lastPublishedAt` is null.
 - **Sample database `ondesta_sample`:** 12 items in 3 houses (sample mode, 2026-11-30); published to `ondesta-test`.
-  The notebook app currently runs in **sample mode**.
 - **R2 bucket `ondesta-test`:** the sample catalog and photos. Its public URL
   `https://pub-f27a9d58a2db479ca2d5dc785e7962f3.r2.dev` is read by the local website (`web/.env.local`).
 - **R2 bucket `ondesta`:** only `catalog/houses.json` = `[]`. Its public URL is `https://pub-60a3f4806409447f85b484b59b15b7e1.r2.dev`.

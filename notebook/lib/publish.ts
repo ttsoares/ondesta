@@ -7,6 +7,7 @@ import path from "node:path";
 import { DeleteObjectsCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ObjectId, type AnyBulkWriteOperation } from "mongodb";
 import { FALLBACK, needsCategory } from "./categories.ts";
+import { brightened } from "./brighten.ts";
 import { classify } from "./classify.ts";
 import { DB_NAME, getDb } from "./mongodb.ts";
 import { PHOTOS_DIR } from "./photos.ts";
@@ -97,7 +98,7 @@ export async function publish(): Promise<string> {
   for (const f of plan.uploadPhotos) {
     const Key = `photos/${f}`;
     if (await exists(Key)) continue;
-    const Body = await readFile(path.join(PHOTOS_DIR, f));
+    const Body = await brightened(await readFile(path.join(PHOTOS_DIR, f)));
     await s3.send(new PutObjectCommand({ Bucket, Key, Body, ContentType: "image/jpeg", CacheControl: "public, max-age=31536000, immutable" }));
     uploaded++;
   }

@@ -14,8 +14,6 @@ Specs in `specs/`; modes and workflows in `README.md`.
 
 ## Open checks
 
-- **Slideshow thumbnails:** add 2–3 sample items with 2–3 photos each (sample mode),
-  publish, and check the thumbnails in the slideshow on http://localhost:3001.
 - **First real publish:** after Saturday, click "Publicar" (normal mode) and check
   https://ondesta.vercel.app shows the real items with categories.
 

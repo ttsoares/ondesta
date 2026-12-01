@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-30):** v1 accepted (tasks 0–10). v1.1 complete (tasks 11–16); open point: check the slideshow thumbnails once sample items have 2–3 photos. v1.2 complete: task 17 (publish button). Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-30):** v1 accepted (tasks 0–10). v1.1 complete (tasks 11–16); slideshow photo strip checked 2026-12-01 on a 3-photo sample item. v1.2 complete: task 17 (publish button). Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
