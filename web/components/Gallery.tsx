@@ -123,6 +123,17 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
                     width/height give the usual phone-photo shape until the real one loads */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={i.photos[0]} alt={i.description} width={1200} height={1600} loading="lazy" className="block h-auto w-full bg-white/40" />
+                {i.photos.length > 1 && (
+                  <span className="absolute top-2 left-2 flex items-center gap-1 rounded-md bg-black/60 px-1.5 py-0.5 font-cond text-base leading-tight font-semibold text-white">
+                    {/* two stacked frames: "more photos inside" */}
+                    <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+                      <rect x="7" y="7" width="14" height="14" rx="2" />
+                      <path d="M3 17V5a2 2 0 0 1 2-2h12" />
+                    </svg>
+                    {i.photos.length}
+                    <span className="sr-only"> fotos</span>
+                  </span>
+                )}
                 <span className="absolute top-2 right-2 -rotate-3 rounded-sm bg-etiqueta px-2 pt-0.5 font-cond text-lg leading-tight font-bold md:text-xl">
                   {brl.format(i.price)}
                 </span>
