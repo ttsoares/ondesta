@@ -14,6 +14,10 @@ Specs in `specs/`; modes and workflows in `README.md`.
 
 ## Open checks
 
+- **Vercel shows the TEST items (demo, from 2026-12-01).** `CATALOG_URL` on Vercel points at `ondesta-test`
+  (`https://pub-f27a9d58a2db479ca2d5dc785e7962f3.r2.dev`). Before or right after the first real publish, set it back
+  to `https://pub-60a3f4806409447f85b484b59b15b7e1.r2.dev` (bucket `ondesta`) and redeploy, or the real items won't show.
+
 - **First real publish:** after Saturday, click "Publicar" (normal mode) and check
   https://ondesta.vercel.app shows the real items with categories.
 
