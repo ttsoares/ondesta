@@ -144,6 +144,24 @@ Steps (stop on first error, mask credentials in messages as WhereIsIt `scripts/p
 A crash between steps leaves changes pending; re-running repeats idempotent uploads and finishes (Req 6.5, 6.6).
 The pure function `planPublish(items, houses, lastPublishedAt)` (what to upload, include, delete) gets unit tests.
 
+## Publish button (v1.2, Req 14)
+
+- **Shared logic:** the publish moves from `scripts/publish.mts` into `lib/publish.ts`, as `publish()` returning the
+  result line. The command and a server action (`publishNow`) both call it. The command prints the same lines as
+  before.
+- **Bucket rule** (`lib/publishTarget.ts`, pure, unit-tested):
+  - the real database `ondesta` uses `R2_BUCKET` from the env;
+  - any other database uses `ondesta-test`, or `R2_BUCKET` if that is set to anything except `ondesta`.
+  - So sample mode needs no `R2_BUCKET` on the command line, and the sample can never reach the public site.
+- **Reachability:** before publishing, the action makes a `HEAD` request to the R2 endpoint with a 4 s timeout.
+  - Any HTTP answer counts as online.
+  - A network error or timeout gives "Sem Internet: publique quando houver conexão", and the publish doesn't start.
+  - It is checked on click, not on every page load, so pages stay fast without Internet.
+- **One at a time:** a module-level promise in the app; a second click while one runs gets "Já está publicando".
+  `shortcut: the lock is per app process; a command-line publish at the same moment is not blocked (rare: one owner).`
+- **UI:** a `PublishButton` client component in the layout header, using `useActionState`. It shows "Publicando…"
+  while running, then the result or the error. Pages refresh afterwards, so the pending count updates.
+
 ## Website (`web/`)
 
 - **Next.js 16 on Vercel Hobby**. Env: `CATALOG_URL` (R2 public URL, `r2.dev` for development, a custom domain later).

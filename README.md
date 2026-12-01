@@ -61,33 +61,37 @@ cd notebook
 npm run build && npm run start        # app: http://192.168.12.1:3000 (phone), http://localhost:3000 (here)
 npm run publish                       # needs Internet
 
-# sample mode: the same two commands, with three settings in front
+# sample mode: the same two commands, with two settings in front
 MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample npm run start
-MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample R2_BUCKET=ondesta-test npm run publish
+MONGODB_DB=ondesta_sample DATA_DIR=~/OndEsta-sample npm run publish
 ```
 
 - **Switching modes:** stop the running app (`Ctrl+C`), then start it with the other command. The phone needs
   no change: it talks to whichever app is running.
 - **Which mode is running?** Open http://localhost:3000. The sample houses (Casa Vermelha, Casa da Praia, Casa da
   manequim) mean sample mode.
-- **Publish must match the app:** a plain `npm run publish` sends the **real** database, even if the app runs in
-  sample mode.
+- **Publicar button** (top right of http://localhost:3000): it does the same as `npm run publish`, for the mode the
+  app runs in. Without Internet it says "Sem Internet" and changes nothing.
+- **Samples can't reach the public site:** any database other than `ondesta` publishes to `ondesta-test`, even if
+  `R2_BUCKET=ondesta` is set.
+- **But a plain `npm run publish` uses the real database,** even while the app runs in sample mode. In sample mode,
+  use the button or the sample command.
 - **Hotspot:** turn it on before using the phone, with `wihotspot` (SSID `Dell`). ufw allows port 3000 only on
   `ap0`.
 
 **Everyday workflows.** The notebook is the master copy; Cloudflare is never edited directly. Every change
 happens on http://localhost:3000, and a publish brings Cloudflare in line with it.
 
-- **Add items:** capture them with the phone. They arrive as drafts. `npm run publish` puts them on the
-  website.
+- **Add items:** capture them with the phone. They arrive as drafts. **Publicar** (or `npm run publish`) puts them
+  on the website.
 - **Correct an item** (description, price, category):
   1. On http://localhost:3000, open the house, change the field, then click **Salvar**.
   2. The top right shows "1 alteração pendente".
-  3. `npm run publish` prints "… 1 atualizado(s) …".
+  3. Click **Publicar** at the top right, or run `npm run publish`. It shows "… 1 atualizado(s) …".
 - **Delete an item:**
   1. On the same page, click **Excluir** and confirm.
   2. An item that was never published is gone at once, with its photos.
-  3. A published item stays on the website until the next publish. `npm run publish` then prints
+  3. A published item stays on the website until the next publish. **Publicar** then shows
      "… 1 removido(s); fotos: N apagada(s)": it deletes the photos from Cloudflare and the item from the notebook.
 - **After a publish:** the website shows the change within about 5 minutes.
 - **Several changes:** they pile up as "pendentes"; one publish sends them all. At the houses (no Internet), edit

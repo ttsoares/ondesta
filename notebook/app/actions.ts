@@ -8,6 +8,7 @@ import { getDb } from "@/lib/mongodb";
 import { PHOTOS_DIR } from "@/lib/photos";
 import type { House, Item } from "@/lib/types";
 import { isCategory } from "@/lib/categories";
+import { canReachCloudflare, maskSecrets, publish } from "@/lib/publish";
 import { DESCRIPTION_MAX, validateItem } from "@/lib/validateItem";
 
 export type FormState = { error?: string; ok?: boolean };
@@ -98,4 +99,22 @@ export async function deleteItem(_prev: FormState, form: FormData): Promise<Form
   }
   refreshAll();
   return { ok: true };
+}
+
+// Req 14: the "Publicar" button. One publish at a time per app process (design.md "Publish button").
+export type PublishState = { ok?: string; error?: string };
+let busy = false;
+
+export async function publishNow(_prev: PublishState, _form: FormData): Promise<PublishState> {
+  if (busy) return { error: "Já está publicando. Aguarde o resultado." }; // Req 14.5
+  busy = true; // taken before the reachability check, so two quick clicks cannot both pass
+  try {
+    if (!(await canReachCloudflare())) return { error: "Sem Internet: publique quando houver conexão." }; // Req 14.3
+    return { ok: await publish() };
+  } catch (e) {
+    return { error: `Erro na publicação (nada foi perdido, tente de novo): ${maskSecrets(String((e as Error)?.message ?? e))}` };
+  } finally {
+    busy = false;
+    refreshAll(); // pending counter and item statuses
+  }
 }

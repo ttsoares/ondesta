@@ -218,6 +218,24 @@ items even when I do not type the owner's exact words.
    "reduced motion".
 3. THE website SHALL stay usable on a phone first: the filters fold into a "Filtros" button on narrow screens.
 
+# v1.2 — Publish button (approved 2026-11-30)
+
+## Requirement 14 — Publish from the notebook page
+
+**User story:** As the owner, I want to publish with a button on the notebook page, so that I don't have to type a
+command, and I never send test data to the public website by mistake.
+
+### Acceptance criteria
+
+1. THE notebook page SHALL show a "Publicar" button next to the pending-changes counter.
+2. WHEN the owner clicks it and Cloudflare is reachable THE notebook SHALL run the same publish as
+   `npm run publish` and show its result line.
+3. IF Cloudflare cannot be reached THEN THE notebook SHALL say so ("Sem Internet") without starting the publish.
+4. IF a publish fails THEN THE notebook SHALL show the error, and the changes SHALL stay pending (Req 6).
+5. WHILE a publish is running THE notebook SHALL NOT start another one.
+6. THE publish (button and command) SHALL send to the public bucket `ondesta` only from the real database
+   `ondesta`. Any other database (the samples) SHALL go to the test bucket.
+
 ## Out of scope for v1
 
 Buyer accounts, login, offers, orders, purchases, payment, email notifications (Gmail), Atlas,

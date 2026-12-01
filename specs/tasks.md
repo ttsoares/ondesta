@@ -2,7 +2,7 @@
 
 Each task ends with its done-criteria checked. References point to `requirements.md` (R) and `design.md`.
 
-**Current status (2026-11-29):** tasks 0–10 done: v1 accepted. v1.1 (tasks 11–16) approved 2026-11-30; tasks 11–16 done: v1.1 complete. Open: slideshow thumbnails (needs sample items with 2–3 photos). Real capture in the houses on Saturdays. Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
+**Current status (2026-11-30):** v1 accepted (tasks 0–10). v1.1 complete (tasks 11–16); open point: check the slideshow thumbnails once sample items have 2–3 photos. v1.2 complete: task 17 (publish button). Real capture in the houses on Saturdays. Prerequisites and hotspot facts: see `../README.md`.
 
 - [x] **0. Spike: offline speech on the LG K51s** — _R 2.4, 2.5_
   - Install the Google offline pt-BR speech pack on the phone.
@@ -183,3 +183,25 @@ Each task ends with its done-criteria checked. References point to `requirements
       still gets its related items.
     - Sample data kept on purpose: the owner will add items with 2–3 photos to check the slideshow thumbnails.
       Removal steps are in the README ("Sample mode").
+
+## v1.2 — Publish button (approved 2026-11-30)
+
+- [x] **17. Publish button on the notebook page** — _R 14, design: Publish button_
+  - `lib/publish.ts` (shared), `lib/publishTarget.ts` (bucket rule plus tests), `publishNow` action with the
+    reachability check and the lock, a `PublishButton` in the header, and simpler sample commands in the README.
+  - Done when, in sample mode:
+    - the button publishes and shows the result;
+    - a second click during a publish is refused;
+    - without Internet it says "Sem Internet" and nothing changes;
+    - the sample database can't reach the public bucket, even with `R2_BUCKET=ondesta` given on purpose;
+    - `npm run publish` still works.
+  - Result (2026-11-30), in sample mode:
+    - Button: "1 alteração pendente | Publicar (1)" → "Publicado em ondesta-test: … 1 atualizado(s) …" → 0 pending.
+    - Two tabs clicking at once: the second gets "Já está publicando. Aguarde o resultado."
+    - No Internet (a second app instance with its web requests sent to a dead proxy): "Sem Internet: publique quando
+      houver conexão.", and the edit stayed pending. `canReachCloudflare()` is false within 42 ms in a network
+      namespace with no network, and true on the normal network.
+    - `R2_BUCKET=ondesta` given on purpose with the sample database: published to `ondesta-test`; the real bucket
+      stayed `[]`.
+    - A plain `npm run publish` (real, empty database) prints "Nada a publicar".
+
