@@ -6,8 +6,9 @@ Specs in `specs/`; modes and workflows in `README.md`.
 ## Before Saturday (capture day at the houses)
 
 1. **Start the notebook app in normal mode** (nothing is running now). In `notebook/`:
-   `npm run build && npm run start`
+   `npm run start` — already built on 2026-12-01 (rebuild only if notebook code changes; the build needs Internet)
    (no `MONGODB_DB` / `DATA_DIR` on the command line → database `ondesta`, bucket `ondesta`).
+   Saturday is capture only: don't publish; back home we review and decide the next steps.
    Check: the header shows the real pending count, not the sample items.
 2. Connect the phone to the notebook hotspot and check "Item salvo" on one test capture,
    then delete that test item before publishing.
