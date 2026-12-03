@@ -53,7 +53,7 @@ export function SearchBox() {
         }}
         className="min-w-0 flex-1 border-b-2 border-tinta bg-transparent px-1 py-2 font-cond text-xl placeholder:text-grafite focus-visible:outline-offset-4"
       />
-      <button className="ml-3 rounded-md bg-tinta px-4 font-cond text-lg font-semibold text-parede">Buscar</button>
+      <button className="ml-3 rounded-md bg-tinta px-4 font-cond text-lg font-semibold text-parede transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:bg-grafite">Buscar</button>
     </form>
   );
 }

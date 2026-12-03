@@ -98,8 +98,12 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
         {f.q && (
           <button type="button" onClick={() => set({ q: "" })} className="min-h-11 underline underline-offset-4">Limpar busca</button>
         )}
+        {/* the infinite grid is a tablet+ view (md, same breakpoint as the filter bar) */}
+        <Link href="/infinito" className="ml-auto hidden md:inline-flex min-h-11 items-center rounded-md border border-tinta px-3 py-1 font-semibold transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:bg-tinta hover:text-parede">
+          Navegar
+        </Link>
         {list.length > 0 && !needAI && (
-          <Link href={`/item/${list[0].id}${query ? `?${query}` : ""}`} className="inline-flex min-h-11 items-center ml-auto font-semibold underline underline-offset-4">
+          <Link href={`/item/${list[0].id}${query ? `?${query}` : ""}`} className="ml-auto inline-flex min-h-11 items-center font-semibold underline underline-offset-4 md:ml-0">
             Ver em apresentação
           </Link>
         )}

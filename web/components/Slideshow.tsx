@@ -14,7 +14,9 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
   const router = useRouter();
   const params = useSearchParams();
   const query = toQuery(parseFilters(new URLSearchParams(params)));
-  const qs = query ? `?${query}` : "";
+  const fromGrid = params.get("vista") === "infinito"; // experiment/infinite-grid: close returns to /infinito
+  const qs = [query, fromGrid && "vista=infinito"].filter(Boolean).join("&").replace(/^(?=.)/, "?");
+  const home = fromGrid ? "/infinito" : `/${qs}`;
   const item = items.find((i) => i.id === id)!; // the page returns 404 before we get here
   const nav = useMemo(() => neighbors(applyFilters(items, parseFilters(new URLSearchParams(query))), id), [items, query, id]);
   const [photo, setPhoto] = useState(0);
@@ -28,7 +30,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
       if (e.target instanceof HTMLElement && e.target.closest("input, textarea, select")) return;
       if (e.key === "ArrowLeft") go(nav?.prev);
       else if (e.key === "ArrowRight") go(nav?.next);
-      else if (e.key === "Escape") router.push(`/${qs}`);
+      else if (e.key === "Escape") router.push(home);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -38,7 +40,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
   return (
     <article>
       <p className="mb-5 flex justify-end font-cond text-lg">
-        <Link href={`/${qs}`} className="inline-flex min-h-11 items-center underline underline-offset-4">Fechar apresentação</Link>
+        <Link href={home} className="inline-flex min-h-11 items-center underline underline-offset-4">Fechar apresentação</Link>
       </p>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-12">
