@@ -3,16 +3,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { brl, loadGallery } from "@/lib/catalog";
 
-// Experiment (branch experiment/infinite-grid): the whole catalog as one draggable, endless field.
-// R2 sends no CORS headers and WebGL refuses cross-origin pixels, so photos go through Next's
-// same-origin image optimizer (remotePatterns in next.config.ts).
+// "Navegar": the whole catalog as one draggable, endless field (tablet and up).
+// WebGL reads the photos straight from R2: both buckets' CORS policy allows this site and localhost:3001.
+// A new site domain must be added there, or the grid shows empty tiles.
 export const metadata: Metadata = { title: "Navegar · OndEsta" };
 
 export default async function Infinito() {
   const { items } = await loadGallery();
   if (items.length === 0) return <p className="font-cond text-xl">Nenhum item publicado ainda.</p>;
   const tiles = items.map((i) => ({
-    image: `/_next/image?url=${encodeURIComponent(i.thumbs[0])}&w=640&q=75`,
+    image: i.thumbs[0],
     alt: i.description,
     title: i.description,
     meta: brl.format(i.price),
