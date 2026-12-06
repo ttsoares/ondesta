@@ -66,7 +66,8 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
           />
         </div>
 
-        <div>
+        {/* phone: flex column so the thumbs (order-first) sit right under the photo; desktop: plain block */}
+        <div className="flex flex-col items-start md:block">
           <h1 className="text-2xl leading-snug md:text-4xl md:leading-tight">{cap(item.description)}</h1>
           <p className="mt-6 inline-block -rotate-2 rounded-sm bg-etiqueta px-3 pt-1 font-cond text-3xl font-bold md:text-4xl">
             {brl.format(item.price)}
@@ -82,7 +83,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
             </dd>
           </dl>
           {n > 1 && (
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="order-first -mt-4 mb-6 flex flex-wrap gap-3 md:order-none md:mb-0 md:mt-8">
               {item.photos.map((p, i) => (
                 <button
                   key={p}
