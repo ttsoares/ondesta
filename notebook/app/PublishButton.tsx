@@ -10,7 +10,7 @@ export function PublishButton({ pending }: { pending: number }) {
     <form action={run} className="flex flex-col items-end gap-1">
       <button
         disabled={running}
-        className="rounded bg-zinc-900 px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
+        className="rounded bg-orange-500 px-3 py-1.5 text-sm font-medium text-black transition-colors enabled:hover:bg-red-700 enabled:hover:text-white disabled:opacity-60"
       >
         {running ? "Publicando…" : pending ? `Publicar (${pending})` : "Publicar"}
       </button>

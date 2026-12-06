@@ -57,3 +57,8 @@
   filter: blur(var(--hero-blur));
   transition: filter 200ms ease-out; /* smooths the 3 blur steps set by Hero.tsx */
 }
+
+/* Tailwind v4 dropped the pointer cursor on buttons; bring it back (not on disabled ones) */
+@layer base {
+  button:not(:disabled), [role="button"]:not(:disabled) { cursor: pointer; }
+}
