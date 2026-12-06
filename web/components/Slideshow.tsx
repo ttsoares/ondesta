@@ -69,7 +69,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
         {/* phone: flex column so the thumbs (order-first) sit right under the photo; desktop: plain block */}
         <div className="flex flex-col items-start md:block">
           <h1 className="text-2xl leading-snug md:text-4xl md:leading-tight">{cap(item.description)}</h1>
-          <p className="mt-6 inline-block -rotate-2 rounded-sm bg-etiqueta px-3 pt-1 font-cond text-3xl font-bold md:text-4xl">
+          <p className="mt-6 inline-block -rotate-2 rounded-sm bg-etiqueta px-3 text-black pt-1 font-cond text-3xl font-bold md:text-4xl">
             {brl.format(item.price)}
           </p>
           <dl className="mt-8 grid grid-cols-[auto_1fr] items-center gap-x-5 font-cond text-xl">

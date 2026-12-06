@@ -1,12 +1,32 @@
 @import "tailwindcss";
 
 /* design.md "Website v1.1 visual design": 5 colors, 2 fonts (variables set by next/font in layout.tsx) */
+/* light = the original palette; .dark on <html> (set by ThemeToggle + the head script in layout.tsx) swaps it */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --parede: #b8d7f9; /* owner's choice 2026-11-30 */
+  --tinta: #000000;
+  --grafite: #3f4549; /* 6.5:1 on parede */
+  --linha: #5f87b2; /* field/chip borders 3.75:1 on white (WCAG 1.4.11) */
+  --papel: #ffffff; /* fields and chips */
+}
+.dark {
+  color-scheme: dark; /* native selects, scrollbars */
+  --parede: #10202f; /* same blue, at night */
+  --tinta: #f2f0ea; /* ~15:1 on parede */
+  --grafite: #a9b4bf; /* ~7.5:1 on parede */
+  --linha: #5f87b2; /* ~3.8:1 on papel */
+  --papel: #1a2c3e;
+}
+
 @theme inline {
-  --color-parede: #b8d7f9; /* owner's choice 2026-11-30 */
-  --color-tinta: #000000;
-  --color-grafite: #3f4549; /* 6.5:1 on parede */
-  --color-linha: #5f87b2; /* field/chip borders 3.75:1 on white (WCAG 1.4.11) */
-  --color-etiqueta: #ffd60a;
+  --color-parede: var(--parede);
+  --color-tinta: var(--tinta);
+  --color-grafite: var(--grafite);
+  --color-linha: var(--linha);
+  --color-papel: var(--papel);
+  --color-etiqueta: #ffd60a; /* same yellow tag in both modes, always black text */
   --font-serif: var(--font-caslon), Georgia, serif;
   --font-cond: var(--font-barlow), "Arial Narrow", sans-serif;
 }

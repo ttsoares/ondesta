@@ -10,7 +10,7 @@ type House = { id: string; name: string };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1); // the owner's words, verbatim otherwise
 const plural = (n: number) => (n === 1 ? "1 item" : `${n} itens`);
-const field = "min-h-11 rounded-md border border-linha bg-white px-2 py-1.5 font-cond text-lg placeholder:text-grafite";
+const field = "min-h-11 rounded-md border border-linha bg-papel px-2 py-1.5 font-cond text-lg placeholder:text-grafite";
 
 // design.md "Website v1.1 visual design": masonry gallery + filters in the URL (Req 10.1–10.2, 11.1–11.4, 13)
 export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House[] }) {
@@ -138,7 +138,7 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
                     <span className="sr-only"> fotos</span>
                   </span>
                 )}
-                <span className="absolute top-2 right-2 -rotate-3 rounded-sm bg-etiqueta px-2 pt-0.5 font-cond text-lg leading-tight font-bold md:text-xl">
+                <span className="absolute top-2 right-2 -rotate-3 rounded-sm bg-etiqueta px-2 text-black pt-0.5 font-cond text-lg leading-tight font-bold md:text-xl">
                   {brl.format(i.price)}
                 </span>
                 <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/50 to-transparent px-3 pt-12 pb-3 text-white">
@@ -191,7 +191,7 @@ function Controls({ f, houses, cats, set }: { f: Filters; houses: House[]; cats:
                 type="button"
                 aria-pressed={on}
                 onClick={() => set({ cats: on ? f.cats.filter((x) => x !== c) : [...f.cats, c] })}
-                className={`min-h-11 rounded-md border px-3 py-1 font-cond text-lg ${on ? "border-tinta bg-tinta text-parede" : "border-linha bg-white"}`}
+                className={`min-h-11 rounded-md border px-3 py-1 font-cond text-lg ${on ? "border-tinta bg-tinta text-parede" : "border-linha bg-papel"}`}
               >
                 {c}
               </button>

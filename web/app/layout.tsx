@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Hero } from "@/components/Hero";
 import { SearchBox } from "@/components/SearchBox";
+import { ThemeToggle } from "@/components/ThemeToggle";
 import "./globals.css";
 
 // self-hosted at build time by next/font: the browser never calls Google
@@ -17,7 +18,15 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="pt-BR" className={`${caslon.variable} ${barlow.variable} antialiased`}>
+    <html lang="pt-BR" className={`${caslon.variable} ${barlow.variable} antialiased`} suppressHydrationWarning>
+      <head>
+        {/* before first paint, so a dark page never flashes light: saved choice, else the phone/PC setting */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem("tema");document.documentElement.classList.add(t==="dark"||(t!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light")}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="flex min-h-screen flex-col bg-parede font-serif text-tinta">
         <Suspense>
           <Hero />
@@ -29,6 +38,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Suspense>
             <SearchBox />
           </Suspense>
+          <ThemeToggle />
         </header>
         <main className="flex-1 px-6 pb-16 md:px-10">{children}</main>
         {/* the slideshow's fixed bottom bar would cover the footer: leave room for it */}
