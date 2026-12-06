@@ -23,6 +23,13 @@
   }
 }
 
+/* header logo: gentle zoom in / out */
+@keyframes logo-pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}
+
 /* components/Hero.tsx: the gallery comes into focus while the hero fades */
 .hero-blur > body > header,
 .hero-blur > body > main,

@@ -6,7 +6,7 @@ import { brl, loadGallery } from "@/lib/catalog";
 // "Navegar": the whole catalog as one draggable, endless field (tablet and up).
 // WebGL reads the photos straight from R2: both buckets' CORS policy allows this site and localhost:3001.
 // A new site domain must be added there, or the grid shows empty tiles.
-export const metadata: Metadata = { title: "Navegar · OndEsta" };
+export const metadata: Metadata = { title: "Navegar · OndÈstá?" };
 
 export default async function Infinito() {
   const { items } = await loadGallery();

@@ -11,7 +11,7 @@ const caslon = Libre_Caslon_Text({ subsets: ["latin"], weight: ["400", "700"], v
 const barlow = Barlow_Condensed({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-barlow" });
 
 export const metadata: Metadata = {
-  title: "OndEsta",
+  title: "OndÈstá?",
   description: "Itens usados à venda, casa por casa",
 };
 
@@ -23,7 +23,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Hero />
         </Suspense>
         <header className="flex flex-wrap items-center gap-x-8 gap-y-3 px-6 pt-6 pb-4 md:px-10 md:pt-8">
-          <Link href="/" className="inline-flex min-h-11 items-center font-serif text-3xl font-bold tracking-tight">OndEsta</Link>
+          <Link href="/" className="inline-flex min-h-11 items-center font-serif text-3xl font-bold tracking-tight">
+            <span className="inline-block animate-[logo-pulse_2.4s_ease-in-out_infinite] motion-reduce:animate-none">OndÈstá?</span>
+          </Link>
           <Suspense>
             <SearchBox />
           </Suspense>

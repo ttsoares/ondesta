@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: PageProps<"/item/[id]">): Pro
   const item = await find((await params).id);
   if (!item) return {};
   const title = `${item.description.charAt(0).toUpperCase()}${item.description.slice(1)} · ${brl.format(item.price)}`;
-  return { title, description: `${item.houseName} · OndEsta`, openGraph: { title, images: [item.photos[0]] } };
+  return { title, description: `${item.houseName} · OndÈstá?`, openGraph: { title, images: [item.photos[0]] } };
 }
 
 // The slideshow view (Req 10.3–10.6). No buy/contact button (Req 7.8).
