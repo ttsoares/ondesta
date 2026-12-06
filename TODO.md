@@ -5,9 +5,10 @@ bucket `ondesta` (Vercel `CATALOG_URL` switched back). Specs in `specs/`; modes 
 
 ## Open checks
 
-- **Categories from the first publish:** "vitro furado a bala" and "calota de Landau" landed in Outros,
-  "encosto de livro" in Utensílios domésticos. Change them in the notebook item form if wanted, then Publicar.
-- **"Navegar" (infinite grid) on a real tablet:** drag and touch are untested on hardware.
+- **Publicar pending (2026-12-06):** "vitrô furado a bala" (renamed from "vitro") and "calota de Landau" set to
+  Decoração in the database; the live site shows them only after Publicar in the notebook.
+- **"Navegar" (infinite grid) on a real tablet:** drag and tap pass in an emulated touch tablet (2026-12-06);
+  real hardware still untried.
 
 ## Owner actions (dashboards, money)
 

@@ -4,3 +4,6 @@
 # editor swap files (vim keeps a copy of open files, e.g. .env.local with secrets)
 *.swp
 *.swo
+
+media/
+temp/
