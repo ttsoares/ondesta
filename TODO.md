@@ -1,26 +1,13 @@
 # TODO — what is still open
 
-State on 2026-11-30: v1.2 complete (Tasks 1–17), last commit `3ba275b`, pushed.
-Specs in `specs/`; modes and workflows in `README.md`.
-
-## Before Saturday (capture day at the houses)
-
-1. **Start the notebook app in normal mode** (nothing is running now). In `notebook/`:
-   `npm run start` — already built on 2026-12-01 (rebuild only if notebook code changes; the build needs Internet)
-   (no `MONGODB_DB` / `DATA_DIR` on the command line → database `ondesta`, bucket `ondesta`).
-   Saturday is capture only: don't publish; back home we review and decide the next steps.
-   Check: the header shows the real pending count, not the sample items.
-2. Connect the phone to the notebook hotspot and check "Item salvo" on one test capture,
-   then delete that test item before publishing.
+State on 2026-12-05: first real capture done ("Casa das conversas", 13 items) and published; the site serves
+bucket `ondesta` (Vercel `CATALOG_URL` switched back). Specs in `specs/`; modes and workflows in `README.md`.
 
 ## Open checks
 
-- **Vercel shows the TEST items (demo, from 2026-12-01).** `CATALOG_URL` on Vercel points at `ondesta-test`
-  (`https://pub-f27a9d58a2db479ca2d5dc785e7962f3.r2.dev`). Before or right after the first real publish, set it back
-  to `https://pub-60a3f4806409447f85b484b59b15b7e1.r2.dev` (bucket `ondesta`) and redeploy, or the real items won't show.
-
-- **First real publish:** after Saturday, click "Publicar" (normal mode) and check
-  https://ondesta.vercel.app shows the real items with categories.
+- **Categories from the first publish:** "vitro furado a bala" and "calota de Landau" landed in Outros,
+  "encosto de livro" in Utensílios domésticos. Change them in the notebook item form if wanted, then Publicar.
+- **"Navegar" (infinite grid) on a real tablet:** drag and touch are untested on hardware.
 
 ## Owner actions (dashboards, money)
 
@@ -41,6 +28,8 @@ Specs in `specs/`; modes and workflows in `README.md`.
 - `web/app/page.tsx:7` — whole catalog filtered in the browser; move filtering to the server past ~2000 items.
 - `web/app/api/relacionados/route.ts:53` — no per-IP rate limit; add one if the OpenRouter bill shows abuse.
 - `web/lib/catalog.ts:3` — types copied from the notebook; share a package if they drift.
+- `web/app/infinito/page.tsx` — the grid is hidden by CSS below 768 px, so a phone opening `/infinito` still loads the photos.
+- R2 CORS (both buckets) allows only `ondesta.vercel.app` and localhost:3000/3001: add a new site domain there, or the grid shows empty tiles.
 
 ## Never commit
 
