@@ -29,7 +29,7 @@ export default async function Infinito() {
       {/* shortcut: hidden by CSS, so a phone that opens /infinito directly still loads the photos; gate in JS if that matters */}
       <div className="hidden h-[78vh] overflow-hidden md:block rounded-lg border border-linha">
         {/* hoverNudge 0: the drift never stops while the mouse is inside, so the hover card would slide off its tile */}
-        <FisheyeInfiniteGrid items={tiles} theme="light" hoverNudge={0} />
+        <FisheyeInfiniteGrid items={tiles} hoverNudge={0} />
       </div>
     </>
   );

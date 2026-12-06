@@ -1,12 +1,27 @@
 "use client";
 
+import { useEffect } from "react";
+
+const set = (dark: boolean) => {
+  const root = document.documentElement;
+  root.classList.toggle("dark", dark);
+  root.classList.toggle("light", !dark); // components/InfiniteGrid.tsx reads both classes
+};
+
 // Light/dark switch. Which icon and label show is pure CSS (dark: variant), so server and client HTML match.
 export function ThemeToggle() {
+  // same rule as the head script in layout.tsx: when React renders <html> in the browser (e.g. after a
+  // server error) it drops the class the script set, so set it again
+  useEffect(() => {
+    let t = null;
+    try {
+      t = localStorage.getItem("tema");
+    } catch {}
+    set(t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches));
+  }, []);
   const toggle = () => {
-    const root = document.documentElement;
-    const dark = !root.classList.contains("dark");
-    root.classList.toggle("dark", dark);
-    root.classList.toggle("light", !dark); // components/InfiniteGrid.tsx reads both classes
+    const dark = !document.documentElement.classList.contains("dark");
+    set(dark);
     try {
       localStorage.setItem("tema", dark ? "dark" : "light");
     } catch {} // private mode: the switch still works for this page
