@@ -24,6 +24,7 @@ export function Hero() {
       frame = 0;
       const p = Math.min(1, Math.max(0, scrollY / innerHeight));
       el.style.setProperty("--p", String(p));
+      el.dataset.past = String(p > 0.5); // the faded "Ver os itens" button must not catch clicks meant for the gallery
       root.classList.toggle("hero-blur", p < 1); // a filter on the gallery costs paint: only while it is blurred
       root.style.setProperty("--hero-blur", `${Math.ceil((1 - p) * 3) * 2}px`); // 3 steps: a new blur radius repaints the whole gallery
     };
@@ -45,7 +46,7 @@ export function Hero() {
   // header and gallery slide up underneath it. With reduced motion it is a plain one-screen section.
   return (
     <section className="pointer-events-none relative z-20 h-[200svh] -mb-[100svh] motion-reduce:mb-0 motion-reduce:h-svh">
-      <div ref={stage} className="sticky top-0 h-svh overflow-hidden [--p:0]">
+      <div ref={stage} className="group sticky top-0 h-svh overflow-hidden [--p:0]">
         <div className="absolute inset-0 opacity-[calc(1-var(--p))]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -62,10 +63,24 @@ export function Hero() {
           <span aria-hidden className="absolute inset-0 bg-black/40" />
           <small className="absolute right-3 bottom-2 rounded-sm bg-black/70 px-1.5 py-0.5 font-cond text-sm text-white">Imagem: © Google</small>
         </div>
+        {/* the site's name in the header logo's own spot: the real header is one screen below */}
+        <p className="absolute top-0 left-0 px-6 pt-6 font-serif text-3xl font-bold tracking-tight text-white opacity-[calc(1-var(--p))] [text-shadow:0_1px_12px_rgb(0_0_0/0.5)] md:px-10 md:pt-8">
+          <span className="inline-flex min-h-11 items-center">OndÈstá?</span>
+        </p>
         <p className="absolute inset-0 flex flex-col items-center justify-center text-center font-serif text-[clamp(3rem,15vw,11rem)] leading-none font-bold text-white [text-shadow:0_2px_24px_rgb(0_0_0/0.45)]">
           <span className="block translate-x-[calc(var(--p)*var(--p)*-110vw)]">Artequário</span>
           <span className="block translate-x-[calc(var(--p)*var(--p)*110vw)]">Kirsch</span>
         </p>
+        <button
+          type="button"
+          onClick={() => scrollTo({ top: innerHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" })}
+          className="pointer-events-auto absolute bottom-10 group-data-[past=true]:invisible left-1/2 inline-flex min-h-11 -translate-x-1/2 items-center gap-2 rounded-full border border-white/70 bg-black/35 px-5 font-cond text-xl font-semibold text-white opacity-[calc(1-2*var(--p))] backdrop-blur-sm transition-colors duration-200 hover:bg-black/55"
+        >
+          Ver os itens
+          <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
       </div>
     </section>
   );

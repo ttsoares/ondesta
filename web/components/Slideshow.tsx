@@ -39,7 +39,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
   const n = item.photos.length;
   return (
     <article>
-      <p className="mb-5 flex justify-end font-cond text-lg">
+      <p className="mb-2 flex justify-end font-cond text-lg md:mb-5">
         <Link href={home} className="inline-flex min-h-11 items-center underline underline-offset-4">Fechar apresentação</Link>
       </p>
 
@@ -57,13 +57,19 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
             if (Math.abs(dx) > 50 && Math.abs(dx) > 2 * Math.abs(dy)) go(dx < 0 ? nav?.next : nav?.prev); // swipe left = next
           }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            key={item.photos[photo]}
-            src={item.photos[photo]}
-            alt={n > 1 ? `Foto ${photo + 1} de ${n}: ${item.description}` : item.description}
-            className="mx-auto block h-auto max-h-[75vh] w-auto max-w-full animate-[fade_200ms_ease-out] rounded-lg motion-reduce:animate-none"
-          />
+          <div className="relative mx-auto w-fit max-w-full">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={item.photos[photo]}
+              src={item.photos[photo]}
+              alt={n > 1 ? `Foto ${photo + 1} de ${n}: ${item.description}` : item.description}
+              className="mx-auto block h-auto max-h-[40svh] w-auto md:max-h-[75vh] max-w-full animate-[fade_200ms_ease-out] rounded-lg motion-reduce:animate-none"
+            />
+            {/* phone only: the price on the photo, like the gallery cards, so it shows without scrolling (the one below is read aloud) */}
+            <span aria-hidden className="absolute top-2 right-2 -rotate-3 rounded-sm bg-etiqueta px-2 pt-0.5 font-cond text-xl leading-tight font-bold text-black md:hidden">
+              {brl.format(item.price)}
+            </span>
+          </div>
         </div>
 
         {/* phone: flex column so the thumbs (order-first) sit right under the photo; desktop: plain block */}
@@ -71,6 +77,10 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
           <h1 className="text-2xl leading-snug md:text-4xl md:leading-tight">{cap(item.description)}</h1>
           <p className="mt-6 inline-block -rotate-2 rounded-sm bg-etiqueta px-3 text-black pt-1 font-cond text-3xl font-bold md:text-4xl">
             {brl.format(item.price)}
+          </p>
+          {/* no buy button by design (Req 7.8): say how to buy instead (owner's choice 2026-12-06) */}
+          <p className="mt-5 font-cond text-lg text-grafite">
+            Para comprar, venha à R. Kraemer-Eck, 2720, Picada São Jacob, Sapiranga.
           </p>
           <dl className="mt-8 grid grid-cols-[auto_1fr] items-center gap-x-5 font-cond text-xl">
             <dt className="text-grafite">Casa</dt>
@@ -94,7 +104,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
                   className={`overflow-hidden rounded-md border-2 ${i === photo ? "border-tinta" : "border-transparent"}`}
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={item.thumbs[i]} alt="" className="h-20 w-16 object-cover" />
+                  <img src={item.thumbs[i]} alt="" className="h-16 w-12 object-cover md:h-20 md:w-16" />
                 </button>
               ))}
             </div>
