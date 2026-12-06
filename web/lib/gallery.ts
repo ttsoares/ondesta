@@ -80,6 +80,13 @@ export const categoriesIn = (items: GalleryItem[]) =>
     a === "Outros" ? 1 : b === "Outros" ? -1 : a.localeCompare(b, "pt"),
   );
 
+// The n categories with the most items (ties: alphabetical), shown as chips; the rest sit behind "Mais categorias"
+export function topCategories(items: GalleryItem[], n: number) {
+  const count = new Map<string, number>();
+  for (const i of items) count.set(i.category, (count.get(i.category) ?? 0) + 1);
+  return new Set([...count].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "pt")).slice(0, n).map(([c]) => c));
+}
+
 // Slideshow position (Req 10.3): null when the item is not in the filtered list (shown on its own, no prev/next)
 export function neighbors(list: GalleryItem[], id: string) {
   const pos = list.findIndex((i) => i.id === id);

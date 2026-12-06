@@ -6,6 +6,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { brl } from "@/lib/catalog";
 import { applyFilters, neighbors, parseFilters, toQuery, type GalleryItem } from "@/lib/gallery";
 
+const MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("R. Kraemer-Eck, 2720, Picada São Jacob, Sapiranga - RS")}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const arrow = "flex h-11 w-11 items-center justify-center rounded-md font-cond text-3xl leading-none";
 
@@ -40,7 +41,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
   return (
     <article>
       <p className="mb-2 flex justify-end font-cond text-lg md:mb-5">
-        <Link href={home} className="inline-flex min-h-11 items-center underline underline-offset-4">Fechar apresentação</Link>
+        <Link href={home} className="inline-flex min-h-11 items-center underline underline-offset-4">{fromGrid ? "Voltar à grade" : "Voltar à lista"}</Link>
       </p>
 
       <div className="grid gap-8 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-12">
@@ -72,15 +73,19 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
           </div>
         </div>
 
-        {/* phone: flex column so the thumbs (order-first) sit right under the photo; desktop: plain block */}
+        {/* phone: flex column so the buy line, then the thumbs (both order-first, DOM order) sit right under the photo,
+            above the fixed bottom bar; desktop: plain block */}
         <div className="flex flex-col items-start md:block">
           <h1 className="text-2xl leading-snug md:text-4xl md:leading-tight">{cap(item.description)}</h1>
           <p className="mt-6 inline-block -rotate-2 rounded-sm bg-etiqueta px-3 text-black pt-1 font-cond text-3xl font-bold md:text-4xl">
             {brl.format(item.price)}
           </p>
           {/* no buy button by design (Req 7.8): say how to buy instead (owner's choice 2026-12-06) */}
-          <p className="mt-5 font-cond text-lg text-grafite">
-            Para comprar, venha à R. Kraemer-Eck, 2720, Picada São Jacob, Sapiranga.
+          <p className="order-first -mt-4 mb-4 font-cond text-lg text-pretty text-grafite md:order-none md:mt-5 md:mb-0">
+            Para comprar, venha à R. Kraemer-Eck, 2720, Picada São Jacob, Sapiranga.{" "}
+            <a href={MAP} target="_blank" rel="noopener noreferrer" className="py-3 whitespace-nowrap text-tinta underline underline-offset-4" /* inline padding: 44px tap area, line height unchanged */>
+              Abrir no mapa
+            </a>
           </p>
           <dl className="mt-8 grid grid-cols-[auto_1fr] items-center gap-x-5 font-cond text-xl">
             <dt className="text-grafite">Casa</dt>
@@ -93,7 +98,7 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
             </dd>
           </dl>
           {n > 1 && (
-            <div className="order-first -mt-4 mb-6 flex flex-wrap gap-3 md:order-none md:mb-0 md:mt-8">
+            <div className="order-first mb-6 flex flex-wrap gap-3 md:order-none md:mb-0 md:mt-8">
               {item.photos.map((p, i) => (
                 <button
                   key={p}

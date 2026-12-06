@@ -6,7 +6,7 @@ import { brl, loadGallery } from "@/lib/catalog";
 // "Navegar": the whole catalog as one draggable, endless field (tablet and up).
 // WebGL reads the photos straight from R2: both buckets' CORS policy allows this site and localhost:3001.
 // A new site domain must be added there, or the grid shows empty tiles.
-export const metadata: Metadata = { title: "Navegar · OndÈstá?" };
+export const metadata: Metadata = { title: "Grade · OndÈstá?" };
 
 export default async function Infinito() {
   const { items } = await loadGallery();
@@ -23,8 +23,8 @@ export default async function Infinito() {
       <h1 className="sr-only">Todos os itens, em grade infinita</h1>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <p className="hidden font-cond text-lg text-grafite md:block">Arraste para explorar. Pelo teclado: setas e Enter.</p>
-        <p className="font-cond text-lg md:hidden">A navegação livre é para telas a partir de tablet. Use a vista normal.</p>
-        <Link href="/" className="inline-flex min-h-11 items-center rounded-md border border-tinta px-3 py-1 font-cond text-lg font-semibold transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:bg-tinta hover:text-parede">Normal</Link>
+        <p className="font-cond text-lg md:hidden">A navegação livre é para telas a partir de tablet. Use a lista.</p>
+        <Link href="/" className="inline-flex min-h-11 items-center rounded-md border border-tinta px-3 py-1 font-cond text-lg font-semibold transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:bg-tinta hover:text-parede">Ver em lista</Link>
       </div>
       {/* shortcut: hidden by CSS, so a phone that opens /infinito directly still loads the photos; gate in JS if that matters */}
       <div className="hidden h-[78vh] overflow-hidden md:block rounded-lg border border-linha">

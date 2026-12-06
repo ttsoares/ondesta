@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { activeCount, applyFilters, categoriesIn, idTime, neighbors, parseFilters, toQuery, type GalleryItem } from "../lib/gallery.ts";
+import { activeCount, applyFilters, categoriesIn, topCategories, idTime, neighbors, parseFilters, toQuery, type GalleryItem } from "../lib/gallery.ts";
 
 // ObjectId-like ids: the first 8 hex digits are the creation time in seconds
 const item = (id: string, o: Partial<GalleryItem> = {}): GalleryItem => ({
@@ -68,5 +68,13 @@ describe("search in the gallery (Req 12)", () => {
   it("related words replace the query and still respect the other filters", () => {
     assert.deepEqual(applyFilters(all, f("q=algo pra sentar&casa=h1"), ["cadeira", "sofá"]).map((i) => i.id), [a.id]);
     assert.deepEqual(applyFilters(all, f("q=algo pra sentar&casa=h2"), ["cadeira"]), []);
+  });
+});
+
+describe("topCategories", () => {
+  it("keeps the n most used, ties alphabetical", () => {
+    const list = [item("1", { category: "Móveis" }), item("2", { category: "Móveis" }), item("3", { category: "Arte" }), item("4", { category: "Cozinha" }), item("5", { category: "Outros" })];
+    assert.deepEqual([...topCategories(list, 2)], ["Móveis", "Arte"]);
+    assert.equal(topCategories(list, 10).size, 4);
   });
 });

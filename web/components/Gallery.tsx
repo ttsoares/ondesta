@@ -4,12 +4,14 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { brl } from "@/lib/catalog";
-import { SORTS, activeCount, applyFilters, categoriesIn, parseFilters, toQuery, type Filters, type GalleryItem } from "@/lib/gallery";
+import { SORTS, activeCount, applyFilters, categoriesIn, topCategories, parseFilters, toQuery, type Filters, type GalleryItem } from "@/lib/gallery";
 
 type House = { id: string; name: string };
 
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1); // the owner's words, verbatim otherwise
 const plural = (n: number) => (n === 1 ? "1 item" : `${n} itens`);
+// the two view switches (grid, slideshow) share one look
+const view = "min-h-11 items-center rounded-md border border-tinta px-3 py-1 font-semibold transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:bg-tinta hover:text-parede"; // display set at each use (the grid one is hidden on phones)
 const field = "min-h-11 rounded-md border border-linha bg-papel px-2 py-1.5 font-cond text-lg placeholder:text-grafite";
 
 // design.md "Website v1.1 visual design": masonry gallery + filters in the URL (Req 10.1–10.2, 11.1–11.4, 13)
@@ -49,6 +51,7 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
   const related = useMemo(() => (aiDone && ai.words.length ? applyFilters(items, f, ai.words) : []), [aiDone, ai, items, f]);
   const list = needAI ? related : found;
   const cats = useMemo(() => categoriesIn(items), [items]);
+  const top = useMemo(() => topCategories(items, 5), [items]);
   const sheet = useRef<HTMLDialogElement>(null);
   const query = toQuery(f);
   const active = activeCount(f);
@@ -67,13 +70,13 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
 
   if (items.length === 0) return <p className="mt-10 font-cond text-xl text-grafite">Nenhum item publicado ainda.</p>;
 
-  const controls = <Controls f={f} houses={houses} cats={cats} set={set} />;
+  const controls = <Controls f={f} houses={houses} cats={cats} top={top} set={set} />;
 
   return (
     <>
       <div className="hidden flex-wrap items-end gap-x-8 gap-y-4 border-y border-linha py-4 md:flex">{controls}</div>
 
-      <div className="mt-4 mb-5 flex flex-wrap items-baseline gap-x-5 gap-y-2 font-cond text-lg">
+      <div className="mt-4 mb-5 flex flex-wrap items-baseline gap-x-4 gap-y-2 font-cond text-lg md:gap-x-5">
         <button
           type="button"
           onClick={() => sheet.current?.showModal()}
@@ -93,21 +96,53 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
                   : <>Nenhum item encontrado para “{f.q}”.</>}
         </p>
         {active > 0 && (
-          <button type="button" onClick={clear} className="min-h-11 underline underline-offset-4">Limpar filtros</button>
+          <button type="button" onClick={clear} className="hidden min-h-11 underline underline-offset-4 md:block">Limpar filtros</button>
         )}
         {f.q && (
           <button type="button" onClick={() => set({ q: "" })} className="min-h-11 underline underline-offset-4">Limpar busca</button>
         )}
         {/* the infinite grid is a tablet+ view (md, same breakpoint as the filter bar) */}
-        <Link href="/infinito" className="ml-auto hidden md:inline-flex min-h-11 items-center rounded-md border border-tinta px-3 py-1 font-semibold transition duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md active:translate-y-0 motion-reduce:transition-none motion-reduce:hover:translate-y-0 hover:bg-tinta hover:text-parede">
-          Navegar
+        <Link href="/infinito" className={`ml-auto hidden md:inline-flex ${view}`}>
+          Ver em grade
         </Link>
         {list.length > 0 && !needAI && (
-          <Link href={`/item/${list[0].id}${query ? `?${query}` : ""}`} className="ml-auto inline-flex min-h-11 items-center font-semibold underline underline-offset-4 md:ml-0">
-            Ver em apresentação
+          <Link href={`/item/${list[0].id}${query ? `?${query}` : ""}`} className={`ml-auto inline-flex md:ml-0 ${view}`}>
+            Ver em sequência
           </Link>
         )}
       </div>
+
+      {/* phone: the filters are in a sheet, so show which ones are on; each chip removes its own filter */}
+      {active > 0 && (
+        <ul aria-label="Filtros ativos" className="-mt-2 mb-5 flex flex-wrap gap-2 md:hidden">
+          {[
+            ...(f.casa ? [{ label: houses.find((h) => h.id === f.casa)?.name ?? "Casa", off: { casa: "" } }] : []),
+            ...f.cats.map((c) => ({ label: c, off: { cats: f.cats.filter((x) => x !== c) } })),
+            ...(f.de !== null || f.ate !== null
+              ? [{ label: f.ate === null ? `a partir de ${brl.format(f.de!)}` : f.de === null ? `até ${brl.format(f.ate)}` : `${brl.format(f.de)} a ${brl.format(f.ate)}`, off: { de: null, ate: null } }]
+              : []),
+          ].map(({ label, off }) => (
+            <li key={label}>
+              <button
+                type="button"
+                onClick={() => set(off)}
+                aria-label={`Remover filtro: ${label}`}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-tinta bg-tinta py-1 pr-2.5 pl-3.5 font-cond text-lg text-parede"
+              >
+                {label}
+                <svg aria-hidden viewBox="0 0 24 24" className="h-4 w-4 fill-none stroke-current stroke-[2.5] [stroke-linecap:round]">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
+              </button>
+            </li>
+          ))}
+          {active > 1 && (
+            <li className="flex items-center">
+              <button type="button" onClick={clear} className="min-h-11 px-1 font-cond text-lg underline underline-offset-4">Limpar filtros</button>
+            </li>
+          )}
+        </ul>
+      )}
 
       {needAI && !aiDone ? null : list.length === 0 ? (
         <div className="mt-10 font-cond text-xl">
@@ -166,7 +201,10 @@ export function Gallery({ items, houses }: { items: GalleryItem[]; houses: House
   );
 }
 
-function Controls({ f, houses, cats, set }: { f: Filters; houses: House[]; cats: string[]; set: (p: Partial<Filters>) => void }) {
+function Controls({ f, houses, cats, top, set }: { f: Filters; houses: House[]; cats: string[]; top: Set<string>; set: (p: Partial<Filters>) => void }) {
+  const [more, setMore] = useState(false);
+  const shown = more ? cats : cats.filter((c) => top.has(c) || f.cats.includes(c)); // a chosen category never hides
+  const hidden = cats.length - shown.length;
   const digits = (v: string) => (v.replace(/\D/g, "") === "" ? null : Number(v.replace(/\D/g, "")));
   return (
     <>
@@ -183,7 +221,7 @@ function Controls({ f, houses, cats, set }: { f: Filters; houses: House[]; cats:
       <fieldset className="flex min-w-0 flex-col gap-1">
         <legend className="mb-1 font-cond text-base text-grafite">Categoria</legend>
         <div className="flex flex-wrap gap-2">
-          {cats.map((c) => {
+          {shown.map((c) => {
             const on = f.cats.includes(c);
             return (
               <button
@@ -197,6 +235,11 @@ function Controls({ f, houses, cats, set }: { f: Filters; houses: House[]; cats:
               </button>
             );
           })}
+          {(more || hidden > 0) && (
+            <button type="button" aria-expanded={more} onClick={() => setMore(!more)} className="min-h-11 px-1 font-cond text-lg underline underline-offset-4">
+              {more ? "Menos categorias" : `Mais categorias (${hidden})`}
+            </button>
+          )}
         </div>
       </fieldset>
 
