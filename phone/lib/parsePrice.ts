@@ -18,10 +18,12 @@ export function parsePrice(text: string): number | null {
   //   120 reais
   //   R$ 1.200
   //   R$ 1.200.000 reais
+  //   120 reais.   (Whisper on the notebook ends sentences with a period)
+  //   R$ 120,00    (zero cents only)
   //
   // Reject decimal values and any additional speech-recognition text.
   const match = normalized.match(
-    /^\s*(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:\s*reais)?\s*$/i
+    /^\s*(?:r\$\s*)?(\d{1,3}(?:\.\d{3})+|\d+)(?:,00)?(?:\s*reais)?\s*[.!]?\s*$/i
   );
 
   if (!match) {

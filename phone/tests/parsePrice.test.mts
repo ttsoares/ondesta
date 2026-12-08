@@ -16,6 +16,11 @@ const cases: [string, number | null][] = [
   ["R$ 1.200", 1200],
   ["r$ 2.500 reais", 2500],
   ["R$ 1.200.000", 1200000],
+  // Whisper on the notebook (2026-12-08): final period, zero cents
+  ["120 reais.", 120],
+  ["R$ 120.", 120],
+  ["R$ 120,00", 120],
+  ["R$ 1.200,00 reais.", 1200],
   // not a whole number of reais > 0 → null (keypad opens)
   ["", null],
   ["cento e vinte", null],
@@ -25,6 +30,9 @@ const cases: [string, number | null][] = [
   ["1.20", null],
   ["-5", null],
   ["R$ 120 e 50 centavos", null],
+  ["Cento e vinte reais.", null],
+  ["Preço 120 reais.", null],
+  ["120..", null],
 ];
 
 describe("parsePrice", () => {
