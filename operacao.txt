@@ -1,0 +1,4 @@
+On Saturday, before you go:
+1. With Internet, start the notebook app: npm run build && npm run start in notebook/.
+2. At the houses, turn the hotspot on.
+3. Back home, run npm run publish.
