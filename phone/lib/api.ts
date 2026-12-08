@@ -62,3 +62,11 @@ export async function saveItem(
   item.photos.forEach((uri, n) => form.append(`photo${n}`, new File(uri) as unknown as Blob));
   await call(s, "/api/phone/items", { method: "POST", body: form }, 30_000);
 }
+
+// Recorded audio → text, transcribed by Whisper on the notebook (slower CPU work: long timeout)
+export async function transcribe(s: Settings, uri: string): Promise<string> {
+  const form = new FormData();
+  form.append("audio", new File(uri) as unknown as Blob);
+  const res = await call(s, "/api/phone/transcribe", { method: "POST", body: form }, 30_000);
+  return ((await res.json()).text as string | undefined)?.trim() ?? "";
+}

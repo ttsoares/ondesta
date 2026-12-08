@@ -24,7 +24,7 @@
     },
     "plugins": [
       [
-        "expo-speech-recognition",
+        "expo-audio",
         {
           "microphonePermission": "Permitir que o OndEsta use o microfone para ditar a descrição e o preço."
         }

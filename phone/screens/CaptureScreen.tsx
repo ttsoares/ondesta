@@ -3,8 +3,8 @@ import { Image, KeyboardAvoidingView, Pressable, ScrollView, Text, TextInput, Vi
 import * as ImagePicker from "expo-image-picker";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import { File } from "expo-file-system";
-import { ExpoSpeechRecognitionModule, useSpeechRecognitionEvent } from "expo-speech-recognition";
-import { ping, saveItem, type House, type Settings } from "../lib/api";
+import { AudioModule, RecordingPresets, setAudioModeAsync, useAudioRecorder } from "expo-audio";
+import { ping, saveItem, transcribe, type House, type Settings } from "../lib/api";
 import { parsePrice } from "../lib/parsePrice";
 import { ui } from "../lib/ui";
 
@@ -40,6 +40,7 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
   const [reachError, setReachError] = useState<string | null | undefined>(undefined); // undefined = checking
   const [listening, setListening] = useState<"description" | "price" | null>(null);
   const [saving, setSaving] = useState(false);
+  const [transcribing, setTranscribing] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const priceInput = useRef<ComponentRef<typeof TextInput>>(null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -48,7 +49,6 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
   const showField = (f: "description" | "price") => () =>
     setTimeout(() => scroll.current?.scrollTo({ y: fieldY.current[f], animated: true }), 300);
   const micTarget = useRef<"description" | "price">("description");
-  const gotFinal = useRef(false);
 
   // Req 2.1: ping every 5 s; capture is blocked while the notebook is unreachable
   useEffect(() => {
@@ -59,12 +59,10 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
   }, [settings]);
   const blocked = reachError !== null;
 
-  useSpeechRecognitionEvent("end", () => setListening(null));
-  useSpeechRecognitionEvent("result", (e) => {
-    if (!e.isFinal) return;
-    gotFinal.current = true;
-    const text = e.results[0]?.transcript.trim() ?? ""; // top alternative only
-    if (micTarget.current === "description") {
+  const recorder = useAudioRecorder(RecordingPresets.HIGH_QUALITY);
+
+  const applyTranscript = (target: "description" | "price", text: string) => {
+    if (target === "description") {
       if (text) setDescription(text); // a new recording replaces the text; nothing heard keeps it
     } else {
       const value = parsePrice(text);
@@ -73,25 +71,43 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
       setPrice(value ? String(value) : guess);
       if (!value) priceInput.current?.focus(); // Req 2.6: open the number keypad
     }
-  });
-  useSpeechRecognitionEvent("error", (e) => {
-    if (e.error === "no-speech" && gotFinal.current) return; // Android quirk seen in Task 0
-    if (e.error === "aborted") return;
-    setMessage({ ok: false, text: `Voz: ${e.message}` });
-    if (micTarget.current === "price") priceInput.current?.focus();
-  });
+  };
 
-  // Req 2.4/2.5: hold the mic button to talk, release to stop
-  const startMic = async (target: "description" | "price") => {
-    const perm = await ExpoSpeechRecognitionModule.requestPermissionsAsync();
+  // Req 2.4/2.5: hold the mic button to talk, release to stop; the notebook transcribes (Whisper)
+  const starting = useRef<Promise<unknown>>(Promise.resolve());
+  const startMic = (target: "description" | "price") => (starting.current = beginRecording(target).catch((e: Error) => {
+      setListening(null);
+      setMessage({ ok: false, text: `Voz: ${e.message}` });
+    }));
+  const beginRecording = async (target: "description" | "price") => {
+    const perm = await AudioModule.requestRecordingPermissionsAsync();
     if (!perm.granted) return setMessage({ ok: false, text: "Permissão do microfone negada" });
     micTarget.current = target;
-    gotFinal.current = false;
     setMessage(null);
     setListening(target);
-    ExpoSpeechRecognitionModule.start({ lang: "pt-BR", requiresOnDeviceRecognition: true });
+    await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
+    await recorder.prepareToRecordAsync();
+    recorder.record();
   };
-  const stopMic = () => ExpoSpeechRecognitionModule.stop();
+  const stopMic = async () => {
+    await starting.current.catch(() => {}); // a quick tap releases before recording has started
+    if (!recorder.isRecording) return setListening(null);
+    const target = micTarget.current;
+    await recorder.stop();
+    setListening(null);
+    const uri = recorder.uri;
+    if (!uri) return;
+    setTranscribing(true);
+    try {
+      applyTranscript(target, await transcribe(settings, uri));
+    } catch (e) {
+      setMessage({ ok: false, text: `Voz: ${(e as Error).message}` });
+      if (target === "price") priceInput.current?.focus();
+    } finally {
+      setTranscribing(false);
+      deleteFile(uri);
+    }
+  };
 
   const photo = async (replace?: number) => {
     try {
@@ -166,11 +182,11 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
           style={[ui.button, { marginTop: 8 }, listening === "description" && { backgroundColor: "#b91c1c" }]}
           onPressIn={() => startMic("description")}
           onPressOut={stopMic}
-          disabled={listening === "price"}
+          disabled={listening === "price" || transcribing}
           accessibilityRole="button"
           accessibilityLabel="Segure para ditar a descrição"
         >
-          <Text style={ui.buttonText}>{listening === "description" ? "Ouvindo… solte para parar" : "🎤 Segure e fale a descrição"}</Text>
+          <Text style={ui.buttonText}>{listening === "description" ? "Ouvindo… solte para parar" : transcribing ? "Transcrevendo…" : "🎤 Segure e fale a descrição"}</Text>
         </Pressable>
 
         <Text style={ui.label} onLayout={(e) => (fieldY.current.price = e.nativeEvent.layout.y)}>Preço (R$, inteiro)</Text>
@@ -180,7 +196,7 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
             style={[ui.button, listening === "price" && { backgroundColor: "#b91c1c" }]}
             onPressIn={() => startMic("price")}
             onPressOut={stopMic}
-            disabled={listening === "description"}
+            disabled={listening === "description" || transcribing}
             accessibilityRole="button"
             accessibilityLabel="Segure para falar o preço"
           >
