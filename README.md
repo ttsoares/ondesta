@@ -149,7 +149,7 @@ adb shell am start -a android.intent.action.VIEW \
 1. ✅ Offline reachability (2026-11-29): notebook without Internet, phone in airplane mode + Wi-Fi `Dell` opened
    `http://192.168.12.1:3000` (pages and `/api/phone/ping`). No firewall change was needed.
 2. ✅ Hotspot password changed to a long one (2026-11-29) (the review pages rely on it; see design.md, Notebook app).
-3. ✅ Google offline speech pack for Português (Brasil) on the phone.
+3. ~~Google offline speech pack on the phone~~: no longer used since 2026-12-08 (speech-to-text moved to the notebook, see 6).
 4. Notebook secrets live in `notebook/.env.local` (git-ignored): `PHONE_TOKEN` (typed into the phone app settings);
    `R2_*` (account, key id, secret, bucket) for `npm run publish`.
    `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (v1.1: publish asks this free model for each item's category).
@@ -157,6 +157,18 @@ adb shell am start -a android.intent.action.VIEW \
    `ondesta-publish` (Object Read & Write, only those two buckets, no expiry). `R2_BUCKET=ondesta` in `.env.local` since 2026-11-30.
    Public r2.dev URLs: `ondesta` = `https://pub-60a3f4806409447f85b484b59b15b7e1.r2.dev` (the website reads it);
    `ondesta-test` = `https://pub-f27a9d58a2db479ca2d5dc785e7962f3.r2.dev`. r2.dev is rate-limited, so a custom domain is advised before real traffic.
+6. ✅ Voice (2026-12-08): the phone records, `/api/phone/transcribe` runs [whisper.cpp](https://github.com/ggml-org/whisper.cpp)
+   on the notebook (~6 s per clip). Whisper is a tool installed outside this repo, not part of it:
+   ```bash
+   cd ~/ai_tools && git clone --depth 1 https://github.com/ggml-org/whisper.cpp && cd whisper.cpp
+   cmake -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j8
+   bash models/download-ggml-model.sh small-q5_1
+   ```
+   Then in `notebook/.env.local`:
+   `WHISPER_BIN=/home/ttsoares/ai_tools/whisper.cpp/build/bin/whisper-cli` and
+   `WHISPER_MODEL=/home/ttsoares/ai_tools/whisper.cpp/models/ggml-small-q5_1.bin`.
+   `ffmpeg` must be installed. Without these the mic buttons show "Voz não configurada no notebook"; typing still works.
+   Test: `arecord -d 5 -r 16000 -f S16_LE /tmp/s.wav && ~/ai_tools/whisper.cpp/build/bin/whisper-cli -m ~/ai_tools/whisper.cpp/models/ggml-small-q5_1.bin -l pt -nt -f /tmp/s.wav`.
 
 ## Open points
 

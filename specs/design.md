@@ -32,9 +32,9 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
 ## Phone app (`phone/`)
 
 - **Expo** with a **development build / APK** (`npx expo run:android` or `eas build --local`). Expo Go cannot load
-  `expo-speech-recognition`.
+  the native modules.
 - **Libraries**: `expo-image-picker` (camera), `expo-image-manipulator` (resize to ≤1600 px, JPEG 0.8),
-  `expo-speech-recognition` (`lang: "pt-BR"`, `requiresOnDeviceRecognition: true`), `expo-build-properties`
+  `expo-audio` (hold-to-talk recording, `HIGH_QUALITY` preset), `expo-build-properties`
   (allow cleartext HTTP), `@react-native-async-storage/async-storage` (settings).
 - **Settings screen**: notebook address (default `http://192.168.12.1:3000`, the notebook's `ap0` address under
   `create_ap`/`wihotspot`, which works without Internet) and the shared token. Stored in AsyncStorage.
@@ -42,7 +42,8 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
   in airplane mode with Wi-Fi on, or with "keep Wi-Fi connection" accepted.
 - **Screens**: Settings → Houses (pick) → Capture (photos row, description + mic, price + mic, Save).
 - **Reachability**: `GET /api/phone/ping` every 5 s and before Save; the capture screen is disabled while it fails.
-- **Speech**: the description mic replaces the field with the final transcript (top alternative only; an empty result keeps the old text). The price mic takes the
+- **Speech**: hold the mic to record, release to send the audio (`audio` part) to `POST /api/phone/transcribe`
+  (timeout 30 s; the button shows "Transcrevendo…"). The description mic replaces the field with the final transcript (top alternative only; an empty result keeps the old text). The price mic takes the
   transcript, removes `R$` (case-insensitive: Task 0 saw `"r$ 120"` for "cento e vinte reais"), `reais`, spaces and
   thousand dots, and accepts it only if what remains is `^\d+$` and > 0; otherwise it opens the
   number keypad (Req 2.6). Function `parsePrice(text): number | null` gets unit tests.
@@ -55,12 +56,11 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
     speech; leave it unset;
   - Android is edge-to-edge: wrap the app in `SafeAreaView` (`react-native-safe-area-context`) and the capture form
     in `KeyboardAvoidingView`, or the navigation bar hides Save and the keyboard hides the description.
-- **Speech quirk**: after a good final result Android may still emit `no-speech`; ignore it when a final result
-  already arrived in that session.
-- **Device risk**: offline pt-BR recognition on the LG K51s (Android 11) needs the Google offline language pack.
-  Task 0 proved it works in airplane mode (2026-11-29; on Android 11 `requiresOnDeviceRecognition` only sets
-  `EXTRA_PREFER_OFFLINE`). Fallback: the phone records audio and the notebook transcribes it with
-  whisper.cpp (would change Req 2.4 to "transcribed when saved").
+- **Speech engine (2026-12-08)**: Android's offline pt-BR recognizer on the LG K51s (Task 0) worked but was too
+  inaccurate, so the planned fallback became the design: the notebook transcribes each clip right after release
+  with whisper.cpp (`small-q5_1`, `-l pt`, 4 threads, a price hint as `--prompt`), ~6 s per clip. Setup: README,
+  Setup checklist item 6. Capture is already blocked when the notebook is unreachable, so there is no on-phone
+  fallback.
 
 ## Notebook app (`notebook/`)
 
@@ -84,6 +84,7 @@ an identical copy. *shortcut: copied types, upgrade to a workspace package if th
 | GET | `/api/phone/ping` | token | reachability check → `{ok:true}` |
 | GET | `/api/phone/houses` | token | `[{_id, name}]` sorted by name |
 | POST | `/api/phone/items` | token | multipart item → `201 {_id}` |
+| POST | `/api/phone/transcribe` | token | multipart `audio` (≤2 MB) → ffmpeg 16 kHz → whisper.cpp → `{text}` |
 | GET | `/photos/<file>` | none | serves local photos to the review UI |
 | — | review pages | none | houses CRUD, item list/edit/delete (server actions) |
 
