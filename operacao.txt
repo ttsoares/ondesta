@@ -1,4 +1,18 @@
-On Saturday, before you go:
-1. With Internet, start the notebook app: npm run build && npm run start in notebook/.
-2. At the houses, turn the hotspot on.
-3. Back home, run npm run publish.
+Capture day (this notebook freezes if the lid is closed while logged in):
+
+At home, with Internet:
+1. In notebook/, run npm run build.
+2. Log out of your account.
+3. Suspend the OS.
+4. Close the lid.
+
+At the houses:
+5. Open the lid and log in.
+6. Turn the hotspot on.
+7. In notebook/, run npm run start.
+8. Connect the phone to the hotspot Wi-Fi.
+9. Start capturing.
+
+Back home:
+10. Run Claude to inspect the environment first.
+11. Then run npm run publish.
