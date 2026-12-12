@@ -1,9 +1,9 @@
 #!/bin/bash
-# Daily MongoDB backup for a notebook that is usually off at night (a fixed 02:00 cron never ran).
-# Cron calls it every 15 min; it does real work once a day:
+# MongoDB + photos backup, run by every publish (lib/backup.ts); no cron, so a later publish the same day refreshes it:
 #   1. dump <db> (+ copy <photos-dir>) to a temp folder
 #   2. keep it as <prefix>YYYY-MM-DD only if it differs from the newest backup (unchanged DB → nothing new on disk)
 #   3. delete dated backups older than KEEP_DAYS (default 30), always keeping the newest one
+#   4. if BACKUP_OFFSITE is set (user@host:dir/), copy <prefix> there with rsync over ssh
 # Usage: mongo-backup.sh <db> <folder-prefix> [photos-dir]
 #   mongo-backup.sh ondesta   $HOME/OndEsta-backup/ $HOME/OndEsta-data/photos
 # Only folders named exactly <prefix>YYYY-MM-DD are touched; hand-made ones (backup-…-before-repair) are never deleted.
@@ -11,11 +11,8 @@ set -euo pipefail
 DB=$1 PREFIX=$2 PHOTOS=${3:-}
 KEEP_DAYS=${KEEP_DAYS:-30}
 TODAY=$(date +%F)
-STAMP=$HOME/.cache/mongo-backup/$DB.last
-log() { echo "$(date '+%F %T') $DB: $*"; }
-
-mkdir -p "$(dirname "$STAMP")"
-[ "$(cat "$STAMP" 2>/dev/null)" = "$TODAY" ] && exit 0 # already done today
+mkdir -p "$PREFIX"
+log() { echo "$(date '+%F %T') $DB: $*" | tee -a "${PREFIX}backup.log"; }
 
 dated() { compgen -G "$PREFIX[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]" | sort || true; }
 LATEST=$(dated | tail -n1)
@@ -43,4 +40,13 @@ dated | while read -r d; do
   fi
 done
 
-echo "$TODAY" >"$STAMP"
+if [ -n "${BACKUP_OFFSITE:-}" ]; then
+  # -H keeps the photo hard links, so the copy is as small as the local one.
+  # shortcut: no --delete, so the offsite box keeps every dated backup forever (a few MB each); prune there by hand if it grows
+  if rsync -aH -e "ssh -o BatchMode=yes -o ConnectTimeout=10" "$PREFIX" "$BACKUP_OFFSITE"; then
+    log "copied to $BACKUP_OFFSITE"
+  else
+    log "offsite copy to $BACKUP_OFFSITE FAILED (local backup is fine)"
+    exit 2
+  fi
+fi

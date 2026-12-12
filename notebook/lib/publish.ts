@@ -7,6 +7,7 @@ import path from "node:path";
 import { DeleteObjectsCommand, HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { ObjectId, type AnyBulkWriteOperation } from "mongodb";
 import { FALLBACK, needsCategory } from "./categories.ts";
+import { backup } from "./backup.ts";
 import { brightened, thumbKey, thumbnail } from "./brighten.ts";
 import { classify } from "./classify.ts";
 import { DB_NAME, getDb } from "./mongodb.ts";
@@ -35,8 +36,11 @@ export async function canReachCloudflare(): Promise<boolean> {
   }
 }
 
-// Returns the result line (Req 6.2) or "Nada a publicar"; throws on failure (changes stay pending)
-export async function publish(): Promise<string> {
+// Returns the result line (Req 6.2) or "Nada a publicar", plus the backup outcome; throws on failure (changes stay
+// pending). The backup runs even when there is nothing to publish, so "Publicar" is also the "back up now" button.
+export const publish = async (): Promise<string> => (await syncR2()) + (await backup());
+
+async function syncR2(): Promise<string> {
   const started = new Date(); // becomes meta.lastPublishedAt: a house edited during the run stays pending
   const db = await getDb();
   const itemsCol = db.collection<Item>("items");

@@ -12,23 +12,22 @@ npm test           # unit tests
 
 ## Backup
 
-`scripts/mongo-backup.sh` saves the database and the photos into `~/OndEsta-backup/<YYYY-MM-DD>/`.
-Cron calls it every 15 minutes (installed with `crontab -e`):
+`scripts/mongo-backup.sh` saves the database and the photos into `~/OndEsta-backup/<YYYY-MM-DD>/`, then copies
+that whole folder to `BACKUP_OFFSITE` from `.env.local` (now `ttsoares@192.168.1.221:ondestaDB/`, rsync over ssh
+with key login). There is no cron job: **every publish runs it** (`npm run publish` and the "Publicar" button),
+also when there is nothing to publish, and the result line ends with the backup outcome.
 
-```
-*/15 * * * * /home/ttsoares/ondesta/notebook/scripts/mongo-backup.sh ondesta $HOME/OndEsta-backup/ $HOME/OndEsta-data/photos >> $HOME/OndEsta-backup/backup.log 2>&1
-```
-
-- **Once a day:** it does the backup the first time it runs on a day the notebook is on. A fixed 02:00 job never
-  ran, because the notebook is off at night.
+- **When:** a later publish on the same day refreshes that day's folder.
+- **Offsite copy:** keeps the hard links, and never deletes there, so the other machine keeps every dated folder.
+  If that machine is off, the result says `Backup FALHOU … (local backup is fine)`.
 - **Unchanged data:** when nothing changed since the newest backup, it writes no new folder.
 - **New photos:** unchanged photos are hard links to the previous backup, so a new daily copy only costs disk
   space for the new photos.
 - **Cleanup:** folders older than 30 days are deleted, but the newest one is always kept.
   Only folders named exactly `YYYY-MM-DD` are touched.
-- **Log:** `backup.log` gets one line a day (saved / no change / deleted), plus any error.
-  After an error it tries again 15 minutes later.
-- **Backup right now:** run `rm ~/.cache/mongo-backup/ondesta.last` and then the command from the cron line.
+- **Log:** `backup.log` gets one line per run (saved / no change / deleted / copied), plus any error.
+- **Backup right now:** click "Publicar", or run
+  `BACKUP_OFFSITE=ttsoares@192.168.1.221:ondestaDB/ scripts/mongo-backup.sh ondesta ~/OndEsta-backup/ ~/OndEsta-data/photos`.
 
 ## Restore
 

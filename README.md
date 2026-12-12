@@ -18,8 +18,8 @@ Inspired by WhereIsIt (`~/WHEREISIT/rw_WhereIsIt`). Method: Spec Driven Developm
 - Task 6 done: `npm run publish` (in `notebook/`) syncs to Cloudflare R2.
 - Task 7 done: website live at https://ondesta.vercel.app/ (Vercel, imported from GitHub, root `web/`; redeploys on push).
   `CATALOG_URL` = public r2.dev URL of the real `ondesta` bucket (switched on 2026-11-30).
-- Task 8 done: daily backup into `~/OndEsta-backup/<date>/`. `notebook/scripts/mongo-backup.sh` runs from cron every 15 min, works once a day,
-  skips unchanged data and deletes backups older than 30 days. Restore steps are in `notebook/README.md`.
+- Task 8 done: backup into `~/OndEsta-backup/<date>/`. Since 2026-12-12 `notebook/scripts/mongo-backup.sh` runs on every publish
+  (no cron) and copies the folder to 192.168.1.221 `~/ondestaDB/`; it skips unchanged data and deletes local backups older than 30 days. Restore steps are in `notebook/README.md`.
 - Task 9 done: standalone release APK on the phone (no Metro, no cable needed).
 - Task 10 done (2026-11-30): end-to-end check passed with test items on the real bucket `ondesta`. **v1 is accepted.**
 - v1.1 done (2026-11-30, tasks 11–16):
@@ -50,7 +50,7 @@ you type in `notebook/`. Settings typed before the command win over `notebook/.e
 | Photos on the notebook | `~/OndEsta-data/photos` | `~/OndEsta-sample/photos` |
 | `npm run publish` sends to | Cloudflare bucket **`ondesta`** | Cloudflare bucket **`ondesta-test`** |
 | Who sees the published items | **everyone**, on https://ondesta.vercel.app | only the local website (http://localhost:3001) and anyone who knows the test bucket's long random address |
-| Backed up by cron | yes (`~/OndEsta-backup/`) | no |
+| Backed up on every publish | yes (`~/OndEsta-backup/`, copied to 192.168.1.221 `~/ondestaDB/`) | no |
 
 ```bash
 cd notebook

@@ -370,10 +370,12 @@ Prices and counts sit right-aligned in their own boxes.
 
 ## Backup
 
-`notebook/scripts/mongo-backup.sh <db> <folder-prefix> [photos-dir]` runs from cron every 15 minutes.
+`notebook/scripts/mongo-backup.sh <db> <folder-prefix> [photos-dir]` runs at the end of every publish
+(`lib/backup.ts`, real database only), replacing the earlier cron job (2026-12-12). A backup failure is reported in
+the result line but does not fail the publish, which has already succeeded.
 
-- **Once a day:** it does real work once per day the notebook is on. A fixed 02:00 cron never ran, because the
-  notebook is off at night.
+- **Offsite:** with `BACKUP_OFFSITE` set, `rsync -aH` copies the whole backup folder to another machine over ssh
+  (`BatchMode`, so it never waits for a password). No `--delete`: the other machine keeps every dated folder.
 - **Unchanged data:** it keeps the new dump only if it differs from the newest backup, compared with `diff -r`.
   Repeated dumps of unchanged data are byte-identical.
 - **Photos:** copied with `rsync --link-dest` (hard links to the previous backup).
