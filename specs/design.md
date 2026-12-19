@@ -286,7 +286,7 @@ Prices and counts sit right-aligned in their own boxes.
 
 ## Categories (v1.1)
 
-- **The list** lives in `notebook/lib/categories.ts`: Arte, Brinquedos, Cama e banho, Cozinha, Decoração,
+- **The list** lives in `notebook/lib/categories.ts`: Arte, Brinquedos, Cama e banho, Colecionável, Cozinha, Decoração,
   Eletrodomésticos, Eletrônicos, Esporte e lazer, Ferramentas, Iluminação, Instrumentos musicais, Jardim,
   Livros e mídia, Móveis, Roupas e acessórios, Utensílios domésticos, Outros.
   - It's alphabetical, with "Outros" last.

@@ -5,6 +5,7 @@ export const CATEGORIES = [
   "Arte",
   "Brinquedos",
   "Cama e banho",
+  "Colecionável",
   "Cozinha",
   "Decoração",
   "Eletrodomésticos",
