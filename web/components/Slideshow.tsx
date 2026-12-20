@@ -6,7 +6,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { brl } from "@/lib/catalog";
 import { applyFilters, neighbors, parseFilters, toQuery, type GalleryItem } from "@/lib/gallery";
 
-const MAP = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("R. Kraemer-Eck, 2720, Picada São Jacob, Sapiranga - RS")}`;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const arrow = "flex h-11 w-11 items-center justify-center rounded-md font-cond text-3xl leading-none";
 
@@ -82,10 +81,11 @@ export function Slideshow({ items, id }: { items: GalleryItem[]; id: string }) {
           </p>
           {/* no buy button by design (Req 7.8): say how to buy instead (owner's choice 2026-12-06) */}
           <p className="order-first -mt-4 mb-4 font-cond text-lg text-pretty text-grafite md:order-none md:mt-5 md:mb-0">
-            Para comprar, venha à R. Kraemer-Eck, 2720, Picada São Jacob, Sapiranga.{" "}
-            <a href={MAP} target="_blank" rel="noopener noreferrer" className="py-3 whitespace-nowrap text-tinta underline underline-offset-4" /* inline padding: 44px tap area, line height unchanged */>
-              Abrir no mapa
+            Para comprar, venha à{" "}
+            <a href="/mapa" target="_blank" className="py-3 text-tinta underline underline-offset-4" /* inline padding: 44px tap area, line height unchanged */>
+              R. Kraemer-Eck, 2720, Picada São Jacob, Sapiranga
             </a>
+            .
           </p>
           <dl className="mt-8 grid grid-cols-[auto_1fr] items-center gap-x-5 font-cond text-xl">
             <dt className="text-grafite">Casa</dt>
