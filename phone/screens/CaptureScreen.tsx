@@ -152,9 +152,8 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
     <ScrollView ref={scroll} style={ui.screen} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-      <Text style={[ui.title, { fontSize: 18, marginBottom: 8 }]} accessibilityRole="header">{house.name}</Text>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
-        <Pressable style={[ui.button, ui.secondary, { flex: 1 }]} onPress={onChangeHouse} accessibilityRole="button"><Text style={ui.secondaryText}>Trocar casa</Text></Pressable>
+        <Pressable style={[ui.button, ui.secondary, { flex: 1 }]} onPress={onChangeHouse} accessibilityRole="button" accessibilityLabel={`Casa: ${house.name}. Toque para trocar`}><Text style={ui.secondaryText} numberOfLines={1}>{house.name}</Text></Pressable>
         <Pressable style={[ui.button, ui.secondary]} onPress={onSettings} accessibilityRole="button" accessibilityLabel="Configurações"><Text style={ui.secondaryText}>⚙</Text></Pressable>
       </View>
 
