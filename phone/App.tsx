@@ -25,13 +25,13 @@ export default function App() {
   }, []);
 
   if (!settings)
-    return <View style={{ flex: 1, backgroundColor: "#fff", justifyContent: "center" }}><ActivityIndicator size="large" /></View>;
+    return <View style={{ flex: 1, backgroundColor: "#000", justifyContent: "center" }}><ActivityIndicator size="large" color="#f5f5f5" /></View>;
 
   return (
     // Edge-to-edge Android: keep content clear of the status bar and the navigation buttons
     <SafeAreaProvider>
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#fff" }}>
-      <StatusBar style="dark" />
+    <SafeAreaView style={{ flex: 1, backgroundColor: "#000" }}>
+      <StatusBar style="light" />
       {screen === "settings" ? (
         <SettingsScreen initial={settings} onDone={(s) => { setSettings(s); setScreen(house ? "capture" : "houses"); }} />
       ) : screen === "houses" || !house ? (

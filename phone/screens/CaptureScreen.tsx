@@ -10,6 +10,8 @@ import { ui } from "../lib/ui";
 
 const MAX_PHOTOS = 3;
 const MAX_SIDE = 1600;
+// Refazer/Remover: compact to save vertical space; 36 dp still clears the 24 dp WCAG minimum
+const small = { button: { minHeight: 36, paddingHorizontal: 4 }, text: { fontSize: 14 } } as const;
 
 const deleteFile = (uri: string) => {
   try {
@@ -150,7 +152,7 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
     <ScrollView ref={scroll} style={ui.screen} contentContainerStyle={{ paddingBottom: 24 }} keyboardShouldPersistTaps="handled">
-      <Text style={ui.title} accessibilityRole="header">{house.name}</Text>
+      <Text style={[ui.title, { fontSize: 18, marginBottom: 8 }]} accessibilityRole="header">{house.name}</Text>
       <View style={{ flexDirection: "row", gap: 8, marginBottom: 8 }}>
         <Pressable style={[ui.button, ui.secondary, { flex: 1 }]} onPress={onChangeHouse} accessibilityRole="button"><Text style={ui.secondaryText}>Trocar casa</Text></Pressable>
         <Pressable style={[ui.button, ui.secondary]} onPress={onSettings} accessibilityRole="button" accessibilityLabel="Configurações"><Text style={ui.secondaryText}>⚙</Text></Pressable>
@@ -165,8 +167,8 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
           {photos.map((uri, i) => (
             <View key={uri} style={{ width: 104, gap: 4 }}>
               <Image source={{ uri }} style={{ width: 104, height: 104, borderRadius: 6 }} accessibilityLabel={`Foto ${i + 1}`} />
-              <Pressable style={[ui.button, ui.secondary, { paddingHorizontal: 4 }]} onPress={() => photo(i)} accessibilityRole="button" accessibilityLabel={`Refazer foto ${i + 1}`}><Text style={ui.secondaryText}>Refazer</Text></Pressable>
-              <Pressable style={[ui.button, ui.secondary, { paddingHorizontal: 4 }]} onPress={() => discard(i)} accessibilityRole="button" accessibilityLabel={`Remover foto ${i + 1}`}><Text style={ui.secondaryText}>Remover</Text></Pressable>
+              <Pressable style={[ui.button, ui.secondary, small.button]} onPress={() => photo(i)} accessibilityRole="button" accessibilityLabel={`Refazer foto ${i + 1}`}><Text style={[ui.secondaryText, small.text]}>Refazer</Text></Pressable>
+              <Pressable style={[ui.button, ui.secondary, small.button]} onPress={() => discard(i)} accessibilityRole="button" accessibilityLabel={`Remover foto ${i + 1}`}><Text style={[ui.secondaryText, small.text]}>Remover</Text></Pressable>
             </View>
           ))}
           {photos.length < MAX_PHOTOS ? (
@@ -177,7 +179,7 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
         </View>
 
         <Text style={ui.label} onLayout={(e) => (fieldY.current.description = e.nativeEvent.layout.y)}>Descrição</Text>
-        <TextInput style={[ui.input, { minHeight: 96, textAlignVertical: "top" }]} multiline value={description} onChangeText={setDescription} onFocus={showField("description")} accessibilityLabel="Descrição" />
+        <TextInput style={[ui.input, { lineHeight: 24, height: 2 * 24 + 20, textAlignVertical: "top" }]} multiline numberOfLines={2} value={description} onChangeText={setDescription} onFocus={showField("description")} accessibilityLabel="Descrição" />
         <Pressable
           style={[ui.button, { marginTop: 8 }, listening === "description" && { backgroundColor: "#b91c1c" }]}
           onPressIn={() => startMic("description")}
@@ -186,7 +188,7 @@ export function CaptureScreen({ settings, house, onChangeHouse, onSettings }: Pr
           accessibilityRole="button"
           accessibilityLabel="Segure para ditar a descrição"
         >
-          <Text style={ui.buttonText}>{listening === "description" ? "Ouvindo… solte para parar" : transcribing ? "Transcrevendo…" : "🎤 Segure e fale a descrição"}</Text>
+          <Text style={[ui.buttonText, { fontSize: 16 }]} numberOfLines={1} adjustsFontSizeToFit>{listening === "description" ? "Ouvindo… solte para parar" : transcribing ? "Transcrevendo…" : "🎤 Segure e fale a descrição"}</Text>
         </Pressable>
 
         <Text style={ui.label} onLayout={(e) => (fieldY.current.price = e.nativeEvent.layout.y)}>Preço (R$, inteiro)</Text>
