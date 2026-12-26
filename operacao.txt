@@ -16,3 +16,14 @@ At the houses:
 Back home:
 10. Run Claude to inspect the environment first.
 11. Then run npm run publish.
+
+Adding a new house (casa), on the notebook, no Internet needed
+(at home before step 2, or at the houses after step 7):
+1. In notebook/, have npm run start running.
+2. In the notebook's browser, open http://localhost:3000
+3. Under "Nova casa", fill in Nome (required, unique) and Descrição (optional).
+   Check the name: it cannot be changed or deleted later in the app.
+4. Click "Criar casa" and wait for "Casa criada."
+5. On the phone, tap "Trocar casa" and pick the new house.
+   If the list was already open, leave it and come back to refresh it.
+6. The website shows the change only after npm run publish (step 11).
