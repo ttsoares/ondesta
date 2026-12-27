@@ -30,7 +30,7 @@ bucket `ondesta` (Vercel `CATALOG_URL` switched back). Specs in `specs/`; modes 
 - `web/app/api/relacionados/route.ts:53` — no per-IP rate limit; add one if the OpenRouter bill shows abuse.
 - `web/lib/catalog.ts:3` — types copied from the notebook; share a package if they drift.
 - `web/app/infinito/page.tsx` — the grid is hidden by CSS below 768 px, so a phone opening `/infinito` still loads the photos.
-- R2 CORS (both buckets) allows only `ondesta.vercel.app` and localhost:3000/3001: add a new site domain there, or the grid shows empty tiles.
+- R2 CORS (both buckets) allows only `ondesta.vercel.app` and localhost:3000/3001, plus `https://www.vivogarimpo.art.br` on the production bucket: add a new site domain there, or the grid shows empty tiles.
 
 ## Never commit
 
