@@ -42,9 +42,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <main className="flex-1 px-6 pb-16 md:px-10">{children}</main>
         {/* the slideshow's fixed bottom bar would cover the footer: leave room for it */}
         <footer className="border-t border-linha px-6 py-6 font-cond text-lg text-grafite md:px-10 [main:has(nav.fixed)~&]:pb-24">
-          <address className="not-italic">
-            <a href="/mapa" target="_blank" className="underline-offset-4 hover:underline">
+          <address className="flex flex-wrap items-center gap-x-8 gap-y-1 not-italic">
+            <a href="/mapa" target="_blank" className="py-2 underline-offset-4 hover:underline">
               R. Kraemer-Eck, 2720 - Picada São Jacob, <span className="whitespace-nowrap">Sapiranga - RS, 93815-016</span>
+            </a>
+            <a href="https://wa.me/5551995948915" target="_blank" rel="noopener noreferrer" className="py-2 underline-offset-4 hover:underline">
+              WhatsApp: Mariese Kirsch, <span className="whitespace-nowrap">+55 51 99594-8915</span>
+            </a>
+            <a href="https://www.instagram.com/criatorio_kirsch/" target="_blank" rel="noopener noreferrer" className="py-2 underline-offset-4 hover:underline">
+              Instagram: @criatorio_kirsch
             </a>
           </address>
         </footer>
