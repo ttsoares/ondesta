@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { Gallery } from "@/components/Gallery";
+import { NewsModal } from "@/components/NewsModal";
 import { loadGallery } from "@/lib/catalog";
 
 // The gallery (Req 10, 11). Reading searchParams makes the page render per request, so the first HTML already
@@ -14,6 +15,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       <Suspense>
         <Gallery items={items} houses={houses} />
       </Suspense>
+      <NewsModal />
     </>
   );
 }
